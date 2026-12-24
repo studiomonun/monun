@@ -1,0 +1,51 @@
+국립국악원 〈국악기 디지털 음원〉 단음 다운로드
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do
+공공누리 제1유형 (출처표시) https://www.kogl.or.kr/info/license.do?lCode=1
+National Gugak Center, Korea. Digital Gugak Instrument Sounds. KOGL Type 1.
+이 편집기와 예시 음악은 국립국악원의 공식 제품이 아닙니다.
+
+제작·제공  국립국악원
+국악기 디지털 음원 전용 누리집 개설  2020년 9월
+원본 파일에 명시된 제작일 중 확인한 연도  단소·정악아쟁·해금 2018년, 소금·태평소·양금 2020년
+목록에 개별 제작일이 없는 항목은 원본 번호와 파일명으로 표시했습니다.
+국립국악원 안내  https://www.gugak.go.kr/site/program/board/basicboard/view?boardid=42216&boardtypeid=60&lang=ko&menuid=001005006002
+
+사용한 원본과 변환 내역
+2557 정악대금 기본음 jungak_deageum_scale_sus_25.wav
+2539 정악가야금 중 jungak_gayageum_sus_mid_04_05.wav
+2283 장구 덩 중 Janggu_1_2.wav
+2289 장구 쿵 중 Janggu_3_2.wav
+2295 장구 덕 중 Janggu_5_2.wav
+2286 장구 기덕 중 Janggu_2_2.wav
+2292 장구 더러러러 중 Janggu_4_2.wav
+2298 장구 더 중 Janggu_6_2.wav
+
+정악대금 18개와 정악가야금 12개의 발음 구간을 분리한 뒤 측정한 음높이를 바탕으로 가까운 12평균율 음으로 보정했습니다. 장구는 6개 타점을 분리했습니다. 사용 구간의 앞뒤를 자르고 음량과 페이드를 조정해 모노 22050 Hz 16비트 리틀엔디언 PCM으로 변환했습니다. 재생 중 필요한 음은 가장 가까운 표본을 재표본화합니다. 대금 지속음은 반복 구간을 교차 혼합합니다. 요성 표현은 프로그램이 생성합니다.
+sources.json 각 행의 순서는 내부 키, 원본 단음 ID, 보정 전 추정 주파수(장구는 0)입니다. 대금은 MIDI 건반 번호, 가야금은 건반 번호에 128을 더한 값, 장구는 300~305입니다.
+
+출처 표시 예시 · 사용한 악기만 적으세요.
+음원 제공 국립국악원 〈국악기 디지털 음원〉 정악대금·해금·정악가야금·장구 단음(2020년 누리집 개설), 공공누리 제1유형, 발췌 및 음높이·음량 편집. https://www.gugak.go.kr/digitaleum/front/monotone/list.do
+
+
+모눈 0.11 추가 음원 · 국립국악원 〈국악기 디지털 음원〉 기본음계 · 공공누리 제1유형
+해금 · Haegeum_1.wav · ID 2406
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19870
+향피리 · hyangpiri_scale_05_06.wav · ID 2505
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19912
+정악아쟁 · Ajaeng_2.wav · ID 2383
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19864
+정악거문고 · gumungo_D_scale_mid_80.wav · ID 2590
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19988
+단소 · Danso_2.wav · ID 2339
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19860
+소금 · 소금 강세별 연주 중.wav · ID 2655
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19991
+산조대금 · sanjo_deageum_scale_sus_04.wav · ID 2550
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19915
+산조가야금 · sanjo_gayageum_sus_mid_03.wav · ID 2518
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19913
+태평소 · 태평소_강세별음계_중.wav · ID 2670
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19992
+양금 · 양금_강세별음계_중.wav · ID 2684
+https://www.gugak.go.kr/digitaleum/front/monotone/list.do?instrCd=19993
+발음 구간을 추출해 음높이와 음량을 보정하고 페이드를 적용했습니다. 모노 22050 Hz, 16비트 PCM으로 변환했습니다. 입력한 율명에 맞춰 재표본화하며 관악기·찰현악기는 지속음을 반복합니다. 원본 연주곡이나 플러그인을 포함하지 않습니다.

@@ -1,0 +1,32 @@
+name: jeongganbo_studio
+description: Cross-platform Jeongganbo notation editor with recursive beat subdivision.
+publish_to: 'none'
+version: 0.11.1-beta.2+22
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  path_provider: ^2.1.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/studio.png
+    - assets/sounds/
+    - assets/gugak_symbols.json
+    - assets/fonts/OFL-TteoiJeonggan.txt
+  fonts:
+    - family: MONUN Sans
+      fonts:
+        - asset: assets/fonts/MONUN-Sans.ttf
+    - family: TteoiJeonggan
+      fonts:
+        - asset: assets/fonts/TteoiJeonggan.ttf

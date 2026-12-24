@@ -1,0 +1,1969 @@
+[
+  {
+    "id": "tteoi_3003",
+    "font": "TteoiJeonggan",
+    "category": "기타",
+    "name": "상동표",
+    "codepoint": "U+3003",
+    "text": "〃",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "상동표"
+    ]
+  },
+  {
+    "id": "tteoi_303b",
+    "font": "TteoiJeonggan",
+    "category": "기타",
+    "name": "같은음표",
+    "codepoint": "U+303B",
+    "text": "〻",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "같은음표"
+    ]
+  },
+  {
+    "id": "tteoi_e001",
+    "font": "TteoiJeonggan",
+    "category": "음역",
+    "name": "상성표",
+    "codepoint": "U+E001",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "상성표"
+    ]
+  },
+  {
+    "id": "tteoi_e002",
+    "font": "TteoiJeonggan",
+    "category": "음역",
+    "name": "하성표",
+    "codepoint": "U+E002",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "하성표"
+    ]
+  },
+  {
+    "id": "tteoi_e003",
+    "font": "TteoiJeonggan",
+    "category": "기타",
+    "name": "반복시작표",
+    "codepoint": "U+E003",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반복시작표"
+    ]
+  },
+  {
+    "id": "tteoi_e004",
+    "font": "TteoiJeonggan",
+    "category": "기타",
+    "name": "반복끝표",
+    "codepoint": "U+E004",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반복끝표"
+    ]
+  },
+  {
+    "id": "tteoi_e005",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "숨표",
+    "codepoint": "U+E005",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "숨표"
+    ]
+  },
+  {
+    "id": "tteoi_e006",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "특강표",
+    "codepoint": "U+E006",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "특강표"
+    ]
+  },
+  {
+    "id": "tteoi_e007",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "끊는표",
+    "codepoint": "U+E007",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "끊는표"
+    ]
+  },
+  {
+    "id": "tteoi_e008",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "격음표",
+    "codepoint": "U+E008",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "격음표"
+    ]
+  },
+  {
+    "id": "tteoi_e009",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "반올림표",
+    "codepoint": "U+E009",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반올림표"
+    ]
+  },
+  {
+    "id": "tteoi_e00a",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "반내림표",
+    "codepoint": "U+E00A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반내림표"
+    ]
+  },
+  {
+    "id": "tteoi_e00b",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "치는표",
+    "codepoint": "U+E00B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "치는표"
+    ]
+  },
+  {
+    "id": "tteoi_e010",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "떵표",
+    "codepoint": "U+E010",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "떵표"
+    ]
+  },
+  {
+    "id": "tteoi_e011",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "덩표",
+    "codepoint": "U+E011",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "덩표"
+    ]
+  },
+  {
+    "id": "tteoi_e012",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "쿵표",
+    "codepoint": "U+E012",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "쿵표"
+    ]
+  },
+  {
+    "id": "tteoi_e013",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "덕표",
+    "codepoint": "U+E013",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "덕표"
+    ]
+  },
+  {
+    "id": "tteoi_e014",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "기덕표",
+    "codepoint": "U+E014",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "기덕표"
+    ]
+  },
+  {
+    "id": "tteoi_e015",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "더러러러표",
+    "codepoint": "U+E015",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "더러러러표"
+    ]
+  },
+  {
+    "id": "tteoi_e016",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "더표",
+    "codepoint": "U+E016",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "더표"
+    ]
+  },
+  {
+    "id": "tteoi_e020",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "뻗는표",
+    "codepoint": "U+E020",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뻗는표"
+    ]
+  },
+  {
+    "id": "tteoi_e021",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "거듭뻗는표",
+    "codepoint": "U+E021",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "거듭뻗는표"
+    ]
+  },
+  {
+    "id": "tteoi_e022",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "실컷뻗는표",
+    "codepoint": "U+E022",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "실컷뻗는표"
+    ]
+  },
+  {
+    "id": "tteoi_e023",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "덧길이표",
+    "codepoint": "U+E023",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "덧길이표"
+    ]
+  },
+  {
+    "id": "tteoi_e024",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "반길이표",
+    "codepoint": "U+E024",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반길이표"
+    ]
+  },
+  {
+    "id": "tteoi_e025",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "덧길이반길이표",
+    "codepoint": "U+E025",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "덧길이반길이표"
+    ]
+  },
+  {
+    "id": "tteoi_e026",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "반길이덧길이표",
+    "codepoint": "U+E026",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반길이덧길이표"
+    ]
+  },
+  {
+    "id": "tteoi_e027",
+    "font": "TteoiJeonggan",
+    "category": "시가",
+    "name": "반길이덧길이반길이표",
+    "codepoint": "U+E027",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "반길이덧길이반길이표"
+    ]
+  },
+  {
+    "id": "tteoi_e02a",
+    "font": "TteoiJeonggan",
+    "category": "셈여림",
+    "name": "최약표",
+    "codepoint": "U+E02A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "최약표"
+    ]
+  },
+  {
+    "id": "tteoi_e02b",
+    "font": "TteoiJeonggan",
+    "category": "셈여림",
+    "name": "중약표",
+    "codepoint": "U+E02B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "중약표"
+    ]
+  },
+  {
+    "id": "tteoi_e02c",
+    "font": "TteoiJeonggan",
+    "category": "셈여림",
+    "name": "소약표",
+    "codepoint": "U+E02C",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "소약표"
+    ]
+  },
+  {
+    "id": "tteoi_e02d",
+    "font": "TteoiJeonggan",
+    "category": "셈여림",
+    "name": "소강표",
+    "codepoint": "U+E02D",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "소강표"
+    ]
+  },
+  {
+    "id": "tteoi_e02e",
+    "font": "TteoiJeonggan",
+    "category": "셈여림",
+    "name": "중강표",
+    "codepoint": "U+E02E",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "중강표"
+    ]
+  },
+  {
+    "id": "tteoi_e02f",
+    "font": "TteoiJeonggan",
+    "category": "셈여림",
+    "name": "최강표",
+    "codepoint": "U+E02F",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "최강표"
+    ]
+  },
+  {
+    "id": "tteoi_e030",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "살갱표",
+    "codepoint": "U+E030",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "살갱표"
+    ]
+  },
+  {
+    "id": "tteoi_e031",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "살개앵표",
+    "codepoint": "U+E031",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "살개앵표"
+    ]
+  },
+  {
+    "id": "tteoi_e032",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "사알갱표",
+    "codepoint": "U+E032",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "사알갱표"
+    ]
+  },
+  {
+    "id": "tteoi_e033",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "싸랭표",
+    "codepoint": "U+E033",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "싸랭표"
+    ]
+  },
+  {
+    "id": "tteoi_e034",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "내리싸랭표",
+    "codepoint": "U+E034",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "내리싸랭표"
+    ]
+  },
+  {
+    "id": "tteoi_e035",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "대점표",
+    "codepoint": "U+E035",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "대점표"
+    ]
+  },
+  {
+    "id": "tteoi_e036",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "이겨치는표",
+    "codepoint": "U+E036",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "이겨치는표"
+    ]
+  },
+  {
+    "id": "tteoi_e037",
+    "font": "TteoiJeonggan",
+    "category": "거문고·현악 주법",
+    "name": "자출표",
+    "codepoint": "U+E037",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "자출표"
+    ]
+  },
+  {
+    "id": "tteoi_e040",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "뜰표",
+    "codepoint": "U+E040",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뜰표"
+    ]
+  },
+  {
+    "id": "tteoi_e041",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "전성표",
+    "codepoint": "U+E041",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "전성표"
+    ]
+  },
+  {
+    "id": "tteoi_e042",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "추성표",
+    "codepoint": "U+E042",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "추성표"
+    ]
+  },
+  {
+    "id": "tteoi_e043",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "퇴성표",
+    "codepoint": "U+E043",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "퇴성표"
+    ]
+  },
+  {
+    "id": "tteoi_e044",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "압성표",
+    "codepoint": "U+E044",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "압성표"
+    ]
+  },
+  {
+    "id": "tteoi_e045",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "가야금모지표",
+    "codepoint": "U+E045",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "가야금모지표"
+    ]
+  },
+  {
+    "id": "tteoi_e046",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "가야금장지표",
+    "codepoint": "U+E046",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "가야금장지표"
+    ]
+  },
+  {
+    "id": "tteoi_e047",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "튕김표",
+    "codepoint": "U+E047",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "튕김표"
+    ]
+  },
+  {
+    "id": "tteoi_e048",
+    "font": "TteoiJeonggan",
+    "category": "현악 주법",
+    "name": "연튕김표",
+    "codepoint": "U+E048",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "연튕김표"
+    ]
+  },
+  {
+    "id": "tteoi_e050",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "세로표",
+    "codepoint": "U+E050",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "세로표"
+    ]
+  },
+  {
+    "id": "tteoi_e051",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "가로표",
+    "codepoint": "U+E051",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "가로표"
+    ]
+  },
+  {
+    "id": "tteoi_e052",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "해금장지표",
+    "codepoint": "U+E052",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "해금장지표"
+    ]
+  },
+  {
+    "id": "tteoi_e053",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "해금명지표",
+    "codepoint": "U+E053",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "해금명지표"
+    ]
+  },
+  {
+    "id": "tteoi_e054",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "해금소지표",
+    "codepoint": "U+E054",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "해금소지표"
+    ]
+  },
+  {
+    "id": "tteoi_e055",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "아래표",
+    "codepoint": "U+E055",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "아래표"
+    ]
+  },
+  {
+    "id": "tteoi_e056",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "제자리표",
+    "codepoint": "U+E056",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "제자리표"
+    ]
+  },
+  {
+    "id": "tteoi_e057",
+    "font": "TteoiJeonggan",
+    "category": "해금·아쟁 주법",
+    "name": "잉어질표",
+    "codepoint": "U+E057",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "잉어질표"
+    ]
+  },
+  {
+    "id": "tteoi_e058",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "겹내림표",
+    "codepoint": "U+E058",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "겹내림표"
+    ]
+  },
+  {
+    "id": "tteoi_e059",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "시루표",
+    "codepoint": "U+E059",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "시루표"
+    ]
+  },
+  {
+    "id": "tteoi_e05a",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "루러표",
+    "codepoint": "U+E05A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "루러표",
+      "더름표"
+    ]
+  },
+  {
+    "id": "tteoi_e05b",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "서침표",
+    "codepoint": "U+E05B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "서침표"
+    ]
+  },
+  {
+    "id": "tteoi_e05c",
+    "font": "TteoiJeonggan",
+    "category": "표현·관악 주법",
+    "name": "떠이어표",
+    "codepoint": "U+E05C",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "떠이어표"
+    ]
+  },
+  {
+    "id": "tteoi_e060",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "로(세 음 아래)",
+    "codepoint": "U+E060",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e061",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "로표",
+    "codepoint": "U+E061",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새로표"
+    ]
+  },
+  {
+    "id": "tteoi_e062",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "노표",
+    "codepoint": "U+E062",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새노표"
+    ]
+  },
+  {
+    "id": "tteoi_e063",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니표",
+    "codepoint": "U+E063",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니표"
+    ]
+  },
+  {
+    "id": "tteoi_e064",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "리표",
+    "codepoint": "U+E064",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새리표"
+    ]
+  },
+  {
+    "id": "tteoi_e065",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "리(세 음 위)",
+    "codepoint": "U+E065",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e066",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "너느표",
+    "codepoint": "U+E066",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새너느표"
+    ]
+  },
+  {
+    "id": "tteoi_e067",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "더여느표",
+    "codepoint": "U+E067",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새더여느표"
+    ]
+  },
+  {
+    "id": "tteoi_e068",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느나표",
+    "codepoint": "U+E068",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느나표"
+    ]
+  },
+  {
+    "id": "tteoi_e069",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "더여나표",
+    "codepoint": "U+E069",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새더여나표"
+    ]
+  },
+  {
+    "id": "tteoi_e06a",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니나표",
+    "codepoint": "U+E06A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니나표"
+    ]
+  },
+  {
+    "id": "tteoi_e06b",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니다야표",
+    "codepoint": "U+E06B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e06c",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "너나표",
+    "codepoint": "U+E06C",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새너나표"
+    ]
+  },
+  {
+    "id": "tteoi_e06d",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "너다야표",
+    "codepoint": "U+E06D",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새너다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e06e",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "노라표",
+    "codepoint": "U+E06E",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새노라표"
+    ]
+  },
+  {
+    "id": "tteoi_e06f",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "더여라표",
+    "codepoint": "U+E06F",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새더여라표"
+    ]
+  },
+  {
+    "id": "tteoi_e070",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느니표",
+    "codepoint": "U+E070",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느니표"
+    ]
+  },
+  {
+    "id": "tteoi_e071",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느더여표",
+    "codepoint": "U+E071",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e072",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "노라느니표",
+    "codepoint": "U+E072",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새노라느니표"
+    ]
+  },
+  {
+    "id": "tteoi_e073",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느니노라표",
+    "codepoint": "U+E073",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느니노라표"
+    ]
+  },
+  {
+    "id": "tteoi_e074",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "네로나표",
+    "codepoint": "U+E074",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새네로나표"
+    ]
+  },
+  {
+    "id": "tteoi_e075",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니로나표",
+    "codepoint": "U+E075",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니로나표"
+    ]
+  },
+  {
+    "id": "tteoi_e076",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느나니표",
+    "codepoint": "U+E076",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느나니표"
+    ]
+  },
+  {
+    "id": "tteoi_e077",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니레나표",
+    "codepoint": "U+E077",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니레나표"
+    ]
+  },
+  {
+    "id": "tteoi_e078",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니레다야표",
+    "codepoint": "U+E078",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니레다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e079",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니나네로나표",
+    "codepoint": "U+E079",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니나네로나표"
+    ]
+  },
+  {
+    "id": "tteoi_e07a",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "니느라니표",
+    "codepoint": "U+E07A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새니느라니표"
+    ]
+  },
+  {
+    "id": "tteoi_e07b",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느나니나표",
+    "codepoint": "U+E07B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느나니나표"
+    ]
+  },
+  {
+    "id": "tteoi_e07c",
+    "font": "TteoiJeonggan",
+    "category": "뒷시김새·율명축약",
+    "name": "느니르나니표",
+    "codepoint": "U+E07C",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "뒷시김새느니르나니표"
+    ]
+  },
+  {
+    "id": "tteoi_e082",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "느네표",
+    "codepoint": "U+E082",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새느네표"
+    ]
+  },
+  {
+    "id": "tteoi_e083",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "더여느네표",
+    "codepoint": "U+E083",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e084",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "너녜표",
+    "codepoint": "U+E084",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새너녜표"
+    ]
+  },
+  {
+    "id": "tteoi_e085",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "더여녜표",
+    "codepoint": "U+E085",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새더여녜표"
+    ]
+  },
+  {
+    "id": "tteoi_e086",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "노네표",
+    "codepoint": "U+E086",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새노네표"
+    ]
+  },
+  {
+    "id": "tteoi_e087",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "더여네표",
+    "codepoint": "U+E087",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새더여네표"
+    ]
+  },
+  {
+    "id": "tteoi_e088",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "니레표",
+    "codepoint": "U+E088",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새니레표"
+    ]
+  },
+  {
+    "id": "tteoi_e089",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "니더여표",
+    "codepoint": "U+E089",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e08a",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "니라표",
+    "codepoint": "U+E08A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새니라표"
+    ]
+  },
+  {
+    "id": "tteoi_e08b",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "니다야표",
+    "codepoint": "U+E08B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새니다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e08c",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "니로표",
+    "codepoint": "U+E08C",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새니로표"
+    ]
+  },
+  {
+    "id": "tteoi_e08d",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "니로더여표",
+    "codepoint": "U+E08D",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e090",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "노니로표",
+    "codepoint": "U+E090",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새노니로표"
+    ]
+  },
+  {
+    "id": "tteoi_e091",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "노리노표",
+    "codepoint": "U+E091",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새노리노표"
+    ]
+  },
+  {
+    "id": "tteoi_e092",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "네로네표",
+    "codepoint": "U+E092",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새네로네표"
+    ]
+  },
+  {
+    "id": "tteoi_e093",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "느네느표",
+    "codepoint": "U+E093",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새느네느표"
+    ]
+  },
+  {
+    "id": "tteoi_e094",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니로표",
+    "codepoint": "U+E094",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니로표"
+    ]
+  },
+  {
+    "id": "tteoi_e095",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "다야니로표",
+    "codepoint": "U+E095",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새다야니로표"
+    ]
+  },
+  {
+    "id": "tteoi_e096",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니더여표",
+    "codepoint": "U+E096",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e097",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "다야니더여표",
+    "codepoint": "U+E097",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새다야니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e098",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니떠이어표",
+    "codepoint": "U+E098",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니떠이어표"
+    ]
+  },
+  {
+    "id": "tteoi_e099",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "로니로표",
+    "codepoint": "U+E099",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새로니로표"
+    ]
+  },
+  {
+    "id": "tteoi_e09a",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "로니더여표",
+    "codepoint": "U+E09A",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새로니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e09b",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "느로니르표",
+    "codepoint": "U+E09B",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새느로니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e09c",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "더여로니르표",
+    "codepoint": "U+E09C",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새더여로니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e09d",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "느로니더여표",
+    "codepoint": "U+E09D",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새느로니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e09e",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "더여로니더여표",
+    "codepoint": "U+E09E",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새더여로니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a0",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니나니르표",
+    "codepoint": "U+E0A0",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니나니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a1",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니나니더여표",
+    "codepoint": "U+E0A1",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니나니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a2",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "느니르표",
+    "codepoint": "U+E0A2",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "느니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a3",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "더여니르표",
+    "codepoint": "U+E0A3",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "더여니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a4",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "느니더여표",
+    "codepoint": "U+E0A4",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "느니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a5",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "더여니더여표",
+    "codepoint": "U+E0A5",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "더여니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a6",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "니루니표",
+    "codepoint": "U+E0A6",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "니루니표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a7",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니르노니르표",
+    "codepoint": "U+E0A7",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니르노니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a8",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "다야니르노니르표",
+    "codepoint": "U+E0A8",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새다야니르노니르표"
+    ]
+  },
+  {
+    "id": "tteoi_e0a9",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "나니르노니더여표",
+    "codepoint": "U+E0A9",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새나니르노니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e0aa",
+    "font": "TteoiJeonggan",
+    "category": "앞시김새",
+    "name": "다야니르노니더여표",
+    "codepoint": "U+E0AA",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "앞시김새다야니르노니더여표"
+    ]
+  },
+  {
+    "id": "tteoi_e0ab",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나니나표",
+    "codepoint": "U+E0AB",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나니나표"
+    ]
+  },
+  {
+    "id": "tteoi_e0ac",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나니다야표",
+    "codepoint": "U+E0AC",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나니다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e0ad",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나리나표",
+    "codepoint": "U+E0AD",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나리나표"
+    ]
+  },
+  {
+    "id": "tteoi_e0ae",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나리다야표",
+    "codepoint": "U+E0AE",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나리다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e0af",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나느나표",
+    "codepoint": "U+E0AF",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나느나표"
+    ]
+  },
+  {
+    "id": "tteoi_e0b0",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나느다야표",
+    "codepoint": "U+E0B0",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나느다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e0b1",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나노나표",
+    "codepoint": "U+E0B1",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나노나표"
+    ]
+  },
+  {
+    "id": "tteoi_e0b2",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "나노다야표",
+    "codepoint": "U+E0B2",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "나노다야표"
+    ]
+  },
+  {
+    "id": "tteoi_e0b3",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "노너노느표",
+    "codepoint": "U+E0B3",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "노너노느표"
+    ]
+  },
+  {
+    "id": "tteoi_e0b4",
+    "font": "TteoiJeonggan",
+    "category": "기타 시김새",
+    "name": "노느노너표",
+    "codepoint": "U+E0B4",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "노느노너표"
+    ]
+  },
+  {
+    "id": "tteoi_e0c0",
+    "font": "TteoiJeonggan",
+    "category": "음고 표현",
+    "name": "요성표",
+    "codepoint": "U+E0C0",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "요성표"
+    ]
+  },
+  {
+    "id": "tteoi_e0c1",
+    "font": "TteoiJeonggan",
+    "category": "음고 표현",
+    "name": "겹요성표",
+    "codepoint": "U+E0C1",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "겹요성표"
+    ]
+  },
+  {
+    "id": "tteoi_e0c2",
+    "font": "TteoiJeonggan",
+    "category": "음고 표현",
+    "name": "미는표",
+    "codepoint": "U+E0C2",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "미는표"
+    ]
+  },
+  {
+    "id": "tteoi_e0c3",
+    "font": "TteoiJeonggan",
+    "category": "음고 표현",
+    "name": "흘림표",
+    "codepoint": "U+E0C3",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "흘림표"
+    ]
+  },
+  {
+    "id": "tteoi_e0c4",
+    "font": "TteoiJeonggan",
+    "category": "음고 표현",
+    "name": "겹미는표",
+    "codepoint": "U+E0C4",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "겹미는표"
+    ]
+  },
+  {
+    "id": "tteoi_e0c5",
+    "font": "TteoiJeonggan",
+    "category": "음고 표현",
+    "name": "겹흘림표",
+    "codepoint": "U+E0C5",
+    "text": "",
+    "label_status": "합자(GSUB) 확인",
+    "ligatures": [
+      "겹흘림표"
+    ]
+  },
+  {
+    "id": "tteoi_e0d0",
+    "font": "TteoiJeonggan",
+    "category": "타악기·신호",
+    "name": "나발표",
+    "codepoint": "U+E0D0",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0d1",
+    "font": "TteoiJeonggan",
+    "category": "타악기·신호",
+    "name": "박표",
+    "codepoint": "U+E0D1",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0d2",
+    "font": "TteoiJeonggan",
+    "category": "타악기·신호",
+    "name": "북표",
+    "codepoint": "U+E0D2",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0d3",
+    "font": "TteoiJeonggan",
+    "category": "타악기·신호",
+    "name": "소라표",
+    "codepoint": "U+E0D3",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0d4",
+    "font": "TteoiJeonggan",
+    "category": "타악기·신호",
+    "name": "징표",
+    "codepoint": "U+E0D4",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0d5",
+    "font": "TteoiJeonggan",
+    "category": "타악기·신호",
+    "name": "제금표",
+    "codepoint": "U+E0D5",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0f8",
+    "font": "TteoiJeonggan",
+    "category": "음역",
+    "name": "세 옥타브 아래",
+    "codepoint": "U+E0F8",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0f9",
+    "font": "TteoiJeonggan",
+    "category": "음역",
+    "name": "두 옥타브 위",
+    "codepoint": "U+E0F9",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e0fa",
+    "font": "TteoiJeonggan",
+    "category": "음역",
+    "name": "세 옥타브 위",
+    "codepoint": "U+E0FA",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e100",
+    "font": "TteoiJeonggan",
+    "category": "활 주법",
+    "name": "활표",
+    "codepoint": "U+E100",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e101",
+    "font": "TteoiJeonggan",
+    "category": "성악·표현",
+    "name": "졸름표",
+    "codepoint": "U+E101",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e102",
+    "font": "TteoiJeonggan",
+    "category": "성악·표현",
+    "name": "가성표",
+    "codepoint": "U+E102",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e120",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "구궁",
+    "codepoint": "U+E120",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e121",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "국",
+    "codepoint": "U+E121",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e122",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "그라",
+    "codepoint": "U+E122",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e123",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "개르르르",
+    "codepoint": "U+E123",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e124",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "객",
+    "codepoint": "U+E124",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e125",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "그랑",
+    "codepoint": "U+E125",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e126",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "지",
+    "codepoint": "U+E126",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e127",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "갯",
+    "codepoint": "U+E127",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  },
+  {
+    "id": "tteoi_e128",
+    "font": "TteoiJeonggan",
+    "category": "장단",
+    "name": "궁",
+    "codepoint": "U+E128",
+    "text": "",
+    "label_status": "글리프명 기반 추정",
+    "ligatures": []
+  }
+]
