@@ -2,6 +2,16 @@ name: Build MONUN beta.2 installers
 run-name: Build v0.11.1-beta.2 installers
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Installer platform to build
+        type: choice
+        required: true
+        default: macos
+        options:
+          - macos
+          - windows
+          - all
 permissions:
   contents: read
 concurrency:
@@ -14,6 +24,7 @@ env:
   FLUTTER_VERSION: 3.50.4
 jobs:
   macos:
+    if: inputs.target != 'windows'
     name: macOS ${{ matrix.arch }} DMG
     strategy:
       fail-fast: false
@@ -82,6 +93,7 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_SHA"
           gh release upload "$TAG" "dist/$FILENAME" "dist/$FILENAME.sha256" --repo "$GITHUB_REPOSITORY"
   windows:
+    if: inputs.target == 'windows' || inputs.target == 'all'
     name: Windows x64 installer
     runs-on: windows-2025
     timeout-minutes: 45
