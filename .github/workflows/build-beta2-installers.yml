@@ -1,0 +1,173 @@
+name: Build MONUN beta.2 installers
+run-name: Build v0.11.1-beta.2 installers
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: monun-beta2-installers
+  cancel-in-progress: false
+env:
+  TAG: v0.11.1-beta.2
+  SOURCE_SHA: 2a597cbd1c08c4a6f2bfadacdeaf69e6aefc4046
+  FLUTTER_SHA: fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+  FLUTTER_VERSION: 3.50.4
+jobs:
+  macos:
+    name: macOS ${{ matrix.arch }} DMG
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            filename: MONUN-v0.11.1-beta.2-macOS-Apple-Silicon.dmg
+          - os: macos-15-intel
+            arch: x86_64
+            filename: MONUN-v0.11.1-beta.2-macOS-Intel.dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Install verified Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_SHA"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Resolve dependencies and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter config --no-analytics
+          flutter --version
+          flutter pub get
+          flutter test
+      - name: Build and package
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          FILENAME: ${{ matrix.filename }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$ARCH"
+          flutter build macos --release
+          app="build/macos/Build/Products/Release/MONUN.app"
+          test -d "$app"
+          file "$app/Contents/MacOS/MONUN"
+          lipo -verify_arch "$ARCH" "$app/Contents/MacOS/MONUN"
+          codesign --verify --deep --strict "$app"
+          mkdir -p "$RUNNER_TEMP/monun-dmg" dist
+          ditto "$app" "$RUNNER_TEMP/monun-dmg/MONUN.app"
+          ln -s /Applications "$RUNNER_TEMP/monun-dmg/Applications"
+          cp THIRD_PARTY_NOTICES.md "$RUNNER_TEMP/monun-dmg/"
+          hdiutil create -volname "MONUN Beta 2" -srcfolder "$RUNNER_TEMP/monun-dmg" -format UDZO -ov "dist/$FILENAME"
+          hdiutil verify "dist/$FILENAME"
+          (cd dist && shasum -a 256 "$FILENAME" > "$FILENAME.sha256")
+      - name: Publish verified DMG to existing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILENAME: ${{ matrix.filename }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_SHA"
+          gh release upload "$TAG" "dist/$FILENAME" "dist/$FILENAME.sha256" --repo "$GITHUB_REPOSITORY"
+  windows:
+    name: Windows x64 installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Install verified Flutter SDK
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:SOURCE_SHA) { throw 'Unexpected source commit' }
+          git clone --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter.git "$env:RUNNER_TEMP/flutter"
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter clone failed' }
+          if ((git -C "$env:RUNNER_TEMP/flutter" rev-parse HEAD) -ne $env:FLUTTER_SHA) { throw 'Unexpected Flutter SDK commit' }
+          "$env:RUNNER_TEMP/flutter/bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Resolve dependencies and test
+        shell: pwsh
+        run: |
+          flutter config --no-analytics
+          flutter --version
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency resolution failed' }
+          flutter test
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+      - name: Build and package
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
+          $release = Get-Item 'build/windows/x64/runner/Release'
+          if (!(Test-Path "$release/MONUN.exe") -or !(Test-Path "$release/flutter_windows.dll") -or !(Test-Path "$release/data/flutter_assets")) { throw 'Incomplete application bundle' }
+          # Include app-local x64 Microsoft Visual C++ runtime files from the runner redist directory.
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$crt) { throw 'Microsoft Visual C++ redistributable directory not found' }
+          Copy-Item "$($crt.FullName)/*.dll" $release.FullName -Force
+          Copy-Item THIRD_PARTY_NOTICES.md $release.FullName
+          $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+          if (!(Test-Path $iscc)) { $iscc = (Get-Command ISCC.exe -ErrorAction Stop).Source }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $out = (Resolve-Path dist).Path
+          $src = $release.FullName
+          @"
+          [Setup]
+          AppId=STUDIO.MONUN.BETA
+          AppName=MONUN
+          AppVersion=0.11.1-beta.2
+          AppPublisher=STUDIO MONUN
+          DefaultDirName={localappdata}\Programs\MONUN
+          DefaultGroupName=MONUN
+          PrivilegesRequired=lowest
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          OutputDir=$out
+          OutputBaseFilename=MONUN-v0.11.1-beta.2-Windows-x64-Setup
+          Compression=lzma2
+          SolidCompression=yes
+          WizardStyle=modern
+          UninstallDisplayIcon={app}\MONUN.exe
+
+          [Files]
+          Source: "$src\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\MONUN"; Filename: "{app}\MONUN.exe"
+          Name: "{group}\Uninstall MONUN"; Filename: "{uninstallexe}"
+          "@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP monun.iss)
+          & $iscc (Join-Path $env:RUNNER_TEMP monun.iss)
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+          $file = Get-Item 'dist/MONUN-v0.11.1-beta.2-Windows-x64-Setup.exe'
+          # Smoke-test silent installation and confirm its installed executable and engine.
+          $testDir = Join-Path $env:RUNNER_TEMP 'monun-install-test'
+          $proc = Start-Process $file.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=""$testDir""" -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or !(Test-Path "$testDir/MONUN.exe") -or !(Test-Path "$testDir/flutter_windows.dll")) { throw 'Installer smoke test failed' }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($file.Name)" | Set-Content -Encoding ascii "$($file.FullName).sha256"
+      - name: Publish verified setup to existing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          if ((gh release view $env:TAG --repo $env:GITHUB_REPOSITORY --json isPrerelease --jq .isPrerelease) -ne 'true') { throw 'Not a prerelease' }
+          if ((gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$env:TAG" --jq .object.sha) -ne $env:SOURCE_SHA) { throw 'Unexpected tag commit' }
+          gh release upload $env:TAG dist/MONUN-v0.11.1-beta.2-Windows-x64-Setup.exe dist/MONUN-v0.11.1-beta.2-Windows-x64-Setup.exe.sha256 --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw 'Release upload failed' }
