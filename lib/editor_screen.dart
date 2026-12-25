@@ -961,6 +961,9 @@ class _EditorScreenState extends State<EditorScreen>
       side: OrnamentSide.right,
       scale: .85);
   bool useGap = false;
+  bool useExpressionGap = false;
+  bool _usesGap(int section) => section == 0 ? useGap : section == 1 && useExpressionGap;
+  bool _lengthGap(LibrarySymbol s) => s.name.replaceAll(RegExp(r'\s+'), '').contains('길이표') || s.name.replaceAll(RegExp(r'\s+'), '').contains('길이반길이표');
   Ornament? pendingGap;
 
   void _armGap(Ornament symbol) {
@@ -1006,7 +1009,10 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   Future<void> _gapDialog(int lane, int row, [int? index]) async {
-    final choices = quickMarks.map(gapSymbol).toList();
+    final choices = <Ornament>[
+      ...quickMarks.map(gapSymbol),
+      ...librarySymbols.where((s) => _sectionOf(s) != 2 && !quickIds.contains(s.id)).map(gapSymbol),
+    ];
     if (choices.isEmpty && libraryError == null) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr('기호를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'))));
@@ -1070,7 +1076,7 @@ class _EditorScreenState extends State<EditorScreen>
                 child: Text(tr('취소  Esc')))
           ])));
 
-  Widget _gapMode() {
+  Widget _gapMode(int section) {
     final p = context.studio;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Material(
@@ -1080,26 +1086,26 @@ class _EditorScreenState extends State<EditorScreen>
             for (final gap in [false, true])
               Expanded(
                   child: TextButton(
-                      key: ValueKey(gap ? 'target-gap' : 'target-note'),
+                      key: ValueKey(section == 0 ? (gap ? 'target-gap' : 'target-note') : (gap ? 'expression-target-gap' : 'expression-target-note')),
                       style: TextButton.styleFrom(
                           minimumSize: const Size(0, 35),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          foregroundColor: useGap == gap ? p.contrast : p.ink,
-                          backgroundColor: useGap == gap ? p.accent : null),
+                          foregroundColor: _usesGap(section) == gap ? p.contrast : p.ink,
+                          backgroundColor: _usesGap(section) == gap ? p.accent : null),
                       onPressed: () => setState(() {
-                            useGap = gap;
+                            if (section == 0) { useGap = gap; } else { useExpressionGap = gap; }
                             pendingGap = null;
                           }),
                       child: Text(tr(gap ? '행간' : '율명 옆'),
                           style: const TextStyle(fontSize: 13))))
           ])),
       const SizedBox(height: 8),
-      if (useGap) ...[
+      if (_usesGap(section)) ...[
         Text(tr('기호를 고른 뒤 행간을 누르세요. 행간을 우클릭해도 기호를 고를 수 있어요.'),
             style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 6),
-        OutlinedButton.icon(
+        if (section == 0) OutlinedButton.icon(
             key: const ValueKey('arm-wave'),
             icon: const Icon(Icons.gesture_rounded, size: 17),
             onPressed: () => _armGap(waveSymbol),
@@ -1109,7 +1115,7 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   void _addOrnament(LibrarySymbol symbol, int section) {
-    if (section == 0 && useGap) {
+    if (_usesGap(section) || (section != 2 && _lengthGap(symbol))) {
       _armGap(gapSymbol(symbol));
       return;
     }
@@ -1149,7 +1155,7 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   Future<void> _customOrnament(int section) async {
-    if (!(section == 0 && useGap) &&
+    if (!_usesGap(section) &&
         (!isLeaf || selectedNode.ornaments.length >= BeatNode.maxOrnaments))
       return;
     var draft = '';
@@ -2084,7 +2090,7 @@ class _EditorScreenState extends State<EditorScreen>
 
   Widget _ornamentTools(int section) {
     final rhythm = section == 2;
-    final gap = section == 0 && useGap;
+    final gap = _usesGap(section);
     final pool = section == 0
         ? [
             ...quickMarks,
@@ -2123,8 +2129,8 @@ class _EditorScreenState extends State<EditorScreen>
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (section == 0)
-            _gapMode()
+          if (!rhythm)
+            _gapMode(section)
           else
             Text(
                 tr(rhythm
@@ -2208,7 +2214,7 @@ class _EditorScreenState extends State<EditorScreen>
                     message: '${s.name} · ${s.code} · ${s.labelStatus}',
                     child: OutlinedButton(
                       key: ValueKey('symbol-${s.id}'),
-                      onPressed: gap ||
+                      onPressed: gap || (!rhythm && _lengthGap(s)) ||
                               isLeaf &&
                                   selectedNode.ornaments.length <
                                       BeatNode.maxOrnaments
