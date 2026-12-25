@@ -2388,7 +2388,7 @@ class _EditorScreenState extends State<EditorScreen>
           style: TextStyle(
               fontFamilyFallback: notationFallback,
               fontFamily: fontName,
-              fontSize: glyphSize * m.scale,
+              fontSize: glyphSize * m.scale * 1.3,
               height: 1),
         );
     return FittedBox(
