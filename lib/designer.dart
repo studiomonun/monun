@@ -425,7 +425,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   void drag(DragUpdateDetails d, [Grip? grip]) {
     delta += Offset(d.delta.dx / w, d.delta.dy / h);
     final keys = HardwareKeyboard.instance;
-    final useSnap = snap && !keys.isAltPressed;
+    final useSnap = snap && keys.isControlPressed && !keys.isAltPressed;
     maintaining = keys.isShiftPressed && (grip?.corner ?? false);
     final result = grip == null
         ? alignFrame(preview, selected, base.shift(delta), Size(w, h),
@@ -606,17 +606,15 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
     final paper = widget.paper;
     final fit = (constraints.maxWidth / paper.width)
         .clamp(0.0, constraints.maxHeight / paper.height).toDouble();
-    return SingleChildScrollView(
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SizedBox(
-          width: (paper.width * fit * previewZoom).clamp(constraints.maxWidth, double.infinity).toDouble(),
-          height: (paper.height * fit * previewZoom).clamp(constraints.maxHeight, double.infinity).toDouble(),
-          child: Center(child: SizedBox(
-            width: paper.width * fit * previewZoom,
-            height: paper.height * fit * previewZoom,
-            child: canvas(),
-          )),
+    return ClipRect(
+      child: Center(
+        child: OverflowBox(
+          alignment: Alignment.center,
+          minWidth: paper.width * fit * previewZoom,
+          maxWidth: paper.width * fit * previewZoom,
+          minHeight: paper.height * fit * previewZoom,
+          maxHeight: paper.height * fit * previewZoom,
+          child: canvas(),
         ),
       ),
     );
