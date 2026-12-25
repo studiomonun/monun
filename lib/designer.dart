@@ -600,6 +600,35 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
       });
   double get startY => s.y + s.top * s.height;
   double get span => s.height * s.body;
+  double previewZoom = 1;
+
+  Widget zoomCanvas() => LayoutBuilder(builder: (context, constraints) {
+    final paper = widget.paper;
+    final fit = (constraints.maxWidth / paper.width)
+        .clamp(0.0, constraints.maxHeight / paper.height).toDouble();
+    return SingleChildScrollView(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: (paper.width * fit * previewZoom).clamp(constraints.maxWidth, double.infinity).toDouble(),
+          height: (paper.height * fit * previewZoom).clamp(constraints.maxHeight, double.infinity).toDouble(),
+          child: Center(child: SizedBox(
+            width: paper.width * fit * previewZoom,
+            height: paper.height * fit * previewZoom,
+            child: canvas(),
+          )),
+        ),
+      ),
+    );
+  });
+
+  Widget zoomBar() => Row(children: [
+    IconButton(tooltip: '−', onPressed: () => setState(() => previewZoom = (previewZoom - .05).clamp(.25, 3.0).toDouble()), icon: const Icon(Icons.remove)),
+    Expanded(child: Slider(min: .25, max: 3, value: previewZoom, onChanged: (v) => setState(() => previewZoom = v))),
+    IconButton(tooltip: '+', onPressed: () => setState(() => previewZoom = (previewZoom + .05).clamp(.25, 3.0).toDouble()), icon: const Icon(Icons.add)),
+    TextButton(onPressed: () => setState(() => previewZoom = 1), child: Text('${(previewZoom * 100).round()}%')),
+  ]);
+
   Widget canvas() {
     final p = widget.paper;
     final a = area;
@@ -689,7 +718,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                               width: 32,
                               height: 22,
                               decoration: BoxDecoration(
-                                  color: color,
+                                  color: const Color(0xff52565c),
                                   borderRadius: BorderRadius.circular(5)),
                               child: const Icon(Icons.drag_handle,
                                   color: Colors.white, size: 18)))))));
@@ -755,7 +784,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                               width: sideways ? 23 : 36,
                               height: sideways ? 36 : 23,
                               decoration: BoxDecoration(
-                                  color: handleInk,
+                                  color: const Color(0xff52565c),
                                   borderRadius: BorderRadius.circular(6)),
                               child: Icon(
                                   sideways ? Icons.swap_horiz : Icons.swap_vert,
@@ -1606,7 +1635,8 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
         final page = Column(children: [
           Expanded(
               child:
-                  Padding(padding: const EdgeInsets.all(12), child: canvas())),
+                  Padding(padding: const EdgeInsets.all(12), child: zoomCanvas())),
+          zoomBar(),
           if (c.maxHeight > 420 && c.maxWidth >= 740) _legend(c.maxWidth - 320)
         ]);
         return c.maxWidth >= 740
