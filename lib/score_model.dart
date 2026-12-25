@@ -174,7 +174,7 @@ class BeatNode {
   /// Resize: keep common children (including nested content), append empty ones.
   /// Merge: keep the first populated leaf. Caller must confirm any loss.
   void setParts(int count, {required int depth, bool allowDiscard = false}) {
-    final maxParts = depth == 0 ? maxPrimaryParts : 3;
+    final maxParts = maxPrimaryParts;
     if (depth < 0 ||
         depth > maxDepth ||
         count < 1 ||
@@ -242,7 +242,7 @@ class BeatNode {
       final raw = json['children'];
       if (raw is! List ||
           raw.length < 2 ||
-          raw.length > (depth == 0 ? maxPrimaryParts : 3) ||
+          raw.length > maxPrimaryParts ||
           depth >= maxDepth ||
           (json['text'] != null && json['text'] != '') ||
           (json['ornaments'] != null &&
