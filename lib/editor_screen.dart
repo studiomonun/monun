@@ -80,7 +80,7 @@ class _EditorScreenState extends State<EditorScreen>
         document,
         [...document.pages]..[pageIndex] = score,
         pageIndex,
-        (n) => _noteGlyph(n, null, depth),
+        (n) => _noteGlyph(n),
         isLeaf && customController.text != selectedNode.text);
   }
 
@@ -2562,7 +2562,7 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   Widget passiveNote(BeatNode n, [int depth = 0]) => n.isLeaf
-      ? Center(child: n.hasContent ? _noteGlyph(n) : null)
+      ? Center(child: n.hasContent ? _noteGlyph(n, null, depth) : null)
       : Flex(
           direction: depth.isEven ? Axis.vertical : Axis.horizontal,
           children: [
