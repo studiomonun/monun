@@ -80,7 +80,7 @@ class _EditorScreenState extends State<EditorScreen>
         document,
         [...document.pages]..[pageIndex] = score,
         pageIndex,
-        (n) => _noteGlyph(n),
+        (n) => _noteGlyph(n, null, depth),
         isLeaf && customController.text != selectedNode.text);
   }
 
@@ -2379,7 +2379,8 @@ class _EditorScreenState extends State<EditorScreen>
         ],
       );
 
-  Widget _noteGlyph(BeatNode note, [String? preview]) {
+  Widget _noteGlyph(BeatNode note, [String? preview, int depth = 0]) {
+    final glyphSize = depth == 0 ? 25.0 : 34.0;
     final left = note.ornaments.where((m) => m.side == OrnamentSide.left);
     final right = note.ornaments.where((m) => m.side == OrnamentSide.right);
     TextSpan markSpan(Ornament m) => TextSpan(
@@ -2387,7 +2388,7 @@ class _EditorScreenState extends State<EditorScreen>
           style: TextStyle(
               fontFamilyFallback: notationFallback,
               fontFamily: fontName,
-              fontSize: 30 * m.scale,
+              fontSize: glyphSize * m.scale,
               height: 1),
         );
     return FittedBox(
@@ -2396,12 +2397,13 @@ class _EditorScreenState extends State<EditorScreen>
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
         child: Text.rich(
           TextSpan(
-            style: const TextStyle(
+            style: TextStyle(
               fontFamilyFallback: notationFallback,
               fontFamily: fontName,
-              fontSize: 30,
+              fontSize: glyphSize,
+              fontWeight: FontWeight.w400,
               height: 1.12,
-              color: Color(0xFF181818),
+              color: const Color(0xFF181818),
             ),
             children: [
               ...left.map(markSpan),
@@ -2478,10 +2480,10 @@ class _EditorScreenState extends State<EditorScreen>
                       final text = v.text == node.text
                           ? null
                           : parseNotes(v.text)?.join(' ') ?? v.text;
-                      return _noteGlyph(node, text);
+                      return _noteGlyph(node, text, depth);
                     })
                 : node.hasContent
-                    ? _noteGlyph(node)
+                    ? _noteGlyph(node, null, depth)
                     : const SizedBox.expand(),
           ),
         ),
