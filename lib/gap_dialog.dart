@@ -61,6 +61,10 @@ Future<GapResult?> showGapDialog(BuildContext context,
                                 ]))
                           ]),
                           const SizedBox(height: 12),
+                          SizedBox(
+                            height: 180,
+                            child: SingleChildScrollView(
+                              child: Column(children: [
                           for (int i = 0; i < choices.length; i += 3)
                             Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
@@ -112,6 +116,9 @@ Future<GapResult?> showGapDialog(BuildContext context,
                                                               .ellipsis),
                                                     ]))))
                                 ])),
+                              ]),
+                            ),
+                          ),
                           ChoiceChip(
                               key: const ValueKey('gap-choice-wave'),
                               label: Text(tr('요성 물결선')),
