@@ -282,6 +282,7 @@ class GapMark {
   static const waveId = 'studio-yoseong-wave';
   const GapMark(this.lane, this.row, this.symbol, {this.span = 1});
   bool get isWave => symbol.id == waveId;
+  bool get isBreath => symbol.id == 'studio-breath';
   GapMark copyWith({int? lane, int? row, Ornament? symbol, int? span}) =>
       GapMark(lane ?? this.lane, row ?? this.row, symbol ?? this.symbol,
           span: span ?? this.span);
@@ -292,9 +293,10 @@ class GapMark {
       row >= 0 &&
       span >= 1 &&
       row + span <= rows &&
-      (span == 1 || isWave);
+      (span == 1 || isWave) &&
+      (!isBreath || (lane > 0 && row + 1 < rows));
   bool intersects(GapMark other) =>
-      lane == other.lane &&
+      isBreath == other.isBreath && lane == other.lane &&
       row < other.row + other.span &&
       other.row < row + span;
   Map<String, dynamic> toJson() =>
@@ -305,7 +307,7 @@ class GapMark {
     if (raw is! List || raw.length > (columns + 2 * lines) * rows)
       throw const FormatException('invalid gap marks');
     final result = <GapMark>[];
-    final used = <(int, int)>{};
+    final used = <(int, int, bool)>{};
     for (final item in raw) {
       if (item is! Map ||
           item['lane'] is! int ||
@@ -319,7 +321,7 @@ class GapMark {
       if (!mark.fits(rows, columns, lines: lines) || mark.symbol.text.isEmpty)
         throw const FormatException('invalid gap mark location');
       for (int row = mark.row; row < mark.row + mark.span; row++) {
-        if (!used.add((mark.lane, row)))
+        if (!used.add((mark.lane, row, mark.isBreath)))
           throw const FormatException('overlapping gap marks');
       }
       result.add(mark);
@@ -401,9 +403,9 @@ class JeongganScore {
       : style = style ?? PageStyle(),
         gapMarks = gapMarks ?? [];
 
-  bool fitsGaps(PageStyle next) => gapMarks.every((m) => m.lane <= 0
+  bool fitsGaps(PageStyle next) => gapMarks.every((m) => m.isBreath || (m.lane <= 0
       ? next.leading > 0
-      : (next.widths[(m.lane - 1) % perLine] ?? next.gap) > 0);
+      : (next.widths[(m.lane - 1) % perLine] ?? next.gap) > 0));
   int discardedMarks(int rows, int columns, {int? lines}) => gapMarks
       .where((m) => !m.fits(rows, columns * (lines ?? style.lines),
           lines: lines ?? style.lines))
