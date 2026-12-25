@@ -11,7 +11,9 @@ void main() {
       expect(restored.at([0]).parts, count);
       expect(restored.at([0, 0]).text, '黃');
       expect(restored.leafCount, count + 1);
-      expect(restored.durationAt([0, 0]), BeatFraction(1, 2 * count));
+      final duration = restored.durationAt([0, 0]);
+      expect(duration.numerator, 1);
+      expect(duration.denominator, 2 * count);
     });
   }
   test('Nested merge protects populated notes', () {
