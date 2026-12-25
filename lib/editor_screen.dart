@@ -1452,6 +1452,31 @@ class _EditorScreenState extends State<EditorScreen>
     advance();
   }
 
+  int? _rhythmDigit(LogicalKeyboardKey key) {
+    const digits = {
+      LogicalKeyboardKey.digit1: 1, LogicalKeyboardKey.numpad1: 1,
+      LogicalKeyboardKey.digit2: 2, LogicalKeyboardKey.numpad2: 2,
+      LogicalKeyboardKey.digit3: 3, LogicalKeyboardKey.numpad3: 3,
+      LogicalKeyboardKey.digit4: 4, LogicalKeyboardKey.numpad4: 4,
+      LogicalKeyboardKey.digit6: 6, LogicalKeyboardKey.numpad6: 6,
+      LogicalKeyboardKey.digit9: 9, LogicalKeyboardKey.numpad9: 9,
+    };
+    return digits[key];
+  }
+
+  void _rhythmShortcut(KeyEvent e) {
+    if (e is! KeyDownEvent) return;
+    final count = _rhythmDigit(e.logicalKey);
+    if (count == null) return;
+    if (!HardwareKeyboard.instance.isShiftPressed) {
+      _changeParts(const [], count);
+    } else if (count == 1) {
+      _merge();
+    } else if (count <= 3 && selectedPath.length < BeatNode.maxDepth) {
+      _changeParts(List.of(selectedPath), count);
+    }
+  }
+
   KeyEventResult _keys(FocusNode node, KeyEvent e) {
     if (e is KeyUpEvent || ModalRoute.of(context)?.isCurrent != true)
       return KeyEventResult.ignored;
@@ -1499,11 +1524,8 @@ class _EditorScreenState extends State<EditorScreen>
       _typeHere();
     } else if (k == LogicalKeyboardKey.f2) {
       _editSelected();
-    } else if (k == LogicalKeyboardKey.digit2 ||
-        k == LogicalKeyboardKey.digit3) {
-      if (e is KeyDownEvent && selectedPath.length < BeatNode.maxDepth)
-        _changeParts(
-            List.of(selectedPath), k == LogicalKeyboardKey.digit2 ? 2 : 3);
+    } else if (_rhythmDigit(k) != null) {
+      _rhythmShortcut(e);
     } else if (k == LogicalKeyboardKey.keyM) {
       _merge();
     } else if (k == LogicalKeyboardKey.space) {
@@ -2983,11 +3005,8 @@ class _EditorScreenState extends State<EditorScreen>
     } else if (k == LogicalKeyboardKey.space) {
       _setNote('－');
       _nextLeaf();
-    } else if (k == LogicalKeyboardKey.digit2 ||
-        k == LogicalKeyboardKey.digit3) {
-      if (e is KeyDownEvent && selectedPath.length < BeatNode.maxDepth)
-        _changeParts(
-            List.of(selectedPath), k == LogicalKeyboardKey.digit2 ? 2 : 3);
+    } else if (_rhythmDigit(k) != null) {
+      _rhythmShortcut(e);
     } else {
       return KeyEventResult.ignored;
     }
