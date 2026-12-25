@@ -229,7 +229,7 @@ class _EditorScreenState extends State<EditorScreen>
     if (pitchFocus.hasFocus) _typeHere();
   }
 
-  static const basicSymbols = ['△', '－', '○', '●', '〃', '〻', '∨', '·'];
+  static const basicSymbols = ['△', '－', '○', '●', '〃', '〻', '∨', '·', '<'];
   late JeongganScore score;
   int pageIndex = 0;
   int part = 0;
@@ -1895,6 +1895,19 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   void _pressNote(String note) {
+    if (note == '<') {
+      final lane = selectedColumn + 1;
+      final rows = score.style.countAt(selectedColumn % score.perLine, score.rows);
+      if (selectedRow + 1 >= rows) return;
+      final index = score.gapMarks.indexWhere((m) => m.isBreath && m.lane == lane && m.row == selectedRow);
+      if (index >= 0) {
+        setState(() { _remember(); score.gapMarks.removeAt(index); });
+      } else {
+        _putGap(GapMark(lane, selectedRow, const Ornament(id: 'studio-breath', name: '숨표', text: '<', side: OrnamentSide.right, scale: .85)));
+      }
+      scoreFocus.requestFocus();
+      return;
+    }
     if (batch) {
       customController.text += note;
       return;
