@@ -58,7 +58,9 @@ void main() {
           saved.add(v);
         }));
     await t.pumpAndSettle();
-    expect(find.text('모눈 설정'), findsOneWidget);
+    expect(find.text('모눈 설정'), findsNothing);
+    expect(by('appearance'), findsOneWidget);
+    expect(find.byTooltip('모눈 설정'), findsOneWidget);
     await choose(t, 'baek');
     await t.tap(by('new-document'));
     await t.pumpAndSettle();
