@@ -1433,7 +1433,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                                       setState(() => selected = i))
                           ]),
                           if (selected >= 0) ...[
-                            positionTools(),
+                            if (box.role.isEmpty) positionTools(),
                             Wrap(spacing: 6, children: [
                               FilterChip(
                                   label: const UiLabel('세로쓰기'),
