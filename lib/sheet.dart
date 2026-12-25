@@ -531,9 +531,9 @@ class ScoreSheet extends StatelessWidget {
                         for (final mark in score.gapMarks.where((m) => m.isBreath))
                           rect(
                             s.x * pw + g.left((mark.lane - 1) ~/ g.across, (mark.lane - 1) % g.across) + g.cell((mark.lane - 1) ~/ g.across),
-                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) + g.lineHeight * (mark.row + 1) / s.countAt((mark.lane - 1) % g.across, score.rows) - 6,
-                            12, 12,
-                            const IgnorePointer(child: FittedBox(child: Text('<', style: TextStyle(color: sheetInk, fontWeight: FontWeight.w500))))),
+                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) + g.lineHeight * (mark.row + 1) / s.countAt((mark.lane - 1) % g.across, score.rows) - 9,
+                            18, 18,
+                            const IgnorePointer(child: CustomPaint(painter: _BreathPainter()))),
                         if (placement != null)
                           Positioned.fill(child: GuideOverlay(placement!)),
                       ]))),
@@ -568,4 +568,23 @@ class ScoreSheet extends StatelessWidget {
                     fontSize: 22,
                     color: sheetInk))));
   }
+}
+
+class _BreathPainter extends CustomPainter {
+  const _BreathPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * .65, size.height * .1)
+      ..lineTo(0, size.height / 2)
+      ..lineTo(size.width * .65, size.height * .9);
+    canvas.drawPath(path, Paint()
+      ..color = sheetInk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round);
+  }
+  @override
+  bool shouldRepaint(_BreathPainter oldDelegate) => false;
 }
