@@ -817,7 +817,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
       Expanded(
         child: DropdownButtonFormField<int>(
           key: ValueKey('$label-$value'),
-          value: value,
+          initialValue: value,
           isExpanded: true,
           decoration: InputDecoration(labelText: trMaybe(label)),
           items: List.generate(
@@ -969,7 +969,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
                     key: const ValueKey('paper-kind'),
                     child: DropdownButtonFormField<PaperKind>(
                       key: ValueKey('paper-kind-$kind'),
-                      value: kind,
+                      initialValue: kind,
                       isExpanded: true,
                       decoration: InputDecoration(labelText: trMaybe('용지 크기')),
                       items: PaperKind.values
