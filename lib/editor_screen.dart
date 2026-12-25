@@ -2424,7 +2424,9 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   Alignment _subbeatAlignment(int index, int count, int parentDepth) {
-    if (count != 2 && count != 3) return Alignment.center;
+    if (parentDepth == 0 || (count != 2 && count != 3)) {
+      return Alignment.center;
+    }
     final inward = index == 0 ? .35 : index == count - 1 ? -.35 : 0.0;
     return parentDepth.isEven ? Alignment(0, inward) : Alignment(inward, 0);
   }
