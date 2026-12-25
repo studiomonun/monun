@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeongganbo_studio/notation.dart';
 import 'package:jeongganbo_studio/text_tools.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('Copy is independent, stays on paper and loses template role', () {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:jeongganbo_studio/editor_screen.dart';
 import 'package:jeongganbo_studio/document_model.dart';
 import 'package:jeongganbo_studio/score_model.dart';

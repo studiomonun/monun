@@ -10,7 +10,7 @@ import 'guides.dart';
 import 'package:flutter/services.dart';
 import 'help.dart';
 import 'text_tools.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'notation.dart';
 import 'document_model.dart';
 import 'score_model.dart';

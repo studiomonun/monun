@@ -2,7 +2,7 @@ import 'language.dart';
 import 'appearance.dart';
 import 'reports.dart';
 import 'desktop_keys.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _topics = <String, List<(String, String)>>{
   '율명과 소박': [

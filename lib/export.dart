@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'dart:isolate';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'document_model.dart';

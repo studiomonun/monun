@@ -2,7 +2,7 @@ import 'language.dart';
 import 'design_handles.dart';
 import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'appearance.dart';
 import 'score_model.dart';
 

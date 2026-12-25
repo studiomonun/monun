@@ -3,7 +3,7 @@ import 'appearance.dart';
 import 'package:flutter/services.dart';
 import 'commands.dart';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'notation.dart';
 
 const fonts = {

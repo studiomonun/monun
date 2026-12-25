@@ -6,7 +6,7 @@ import 'appearance.dart';
 import 'package:flutter/gestures.dart';
 import 'guides.dart';
 import 'text_tools.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'document_model.dart';
 import 'score_model.dart';
 

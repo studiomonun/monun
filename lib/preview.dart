@@ -1,6 +1,6 @@
 import 'language.dart';
 import 'appearance.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'document_model.dart';
 import 'score_model.dart';
