@@ -160,6 +160,14 @@ class _EditorScreenState extends State<EditorScreen>
     if (typing &&
         (!pitchFocus.hasFocus || customController.text != selectedNode.text))
       return false;
+    final subdivision = _rhythmDigit(k);
+    if (!shift && (subdivision == 2 || subdivision == 3)) {
+      if (pitchFocus.hasFocus && customController.value.composing.isValid) return false;
+      if (selectedPath.length < BeatNode.maxDepth) {
+        _changeParts(List.of(selectedPath), subdivision!);
+      }
+      return true;
+    }
     if (!shift && k == LogicalKeyboardKey.keyD && document.pages.length < 100) {
       _remember(full: true);
       document.pages
