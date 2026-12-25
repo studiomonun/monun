@@ -1472,7 +1472,7 @@ class _EditorScreenState extends State<EditorScreen>
       _changeParts(const [], count);
     } else if (count == 1) {
       _merge();
-    } else if (count <= 3 && selectedPath.length < BeatNode.maxDepth) {
+    } else if (selectedPath.length < BeatNode.maxDepth) {
       _changeParts(List.of(selectedPath), count);
     }
   }
