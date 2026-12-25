@@ -2,6 +2,20 @@
 
 **macOS · Windows용 Flutter 소스** | 2026-12-25 | 소스 프리릴리스
 
+## 모눈 설치 파일 다운로드 / Download MONUN
+
+**Beta 2 테스트 버전.** 아래에서 내 컴퓨터에 맞는 파일 하나를 내려받으세요. 일반 설치에 터미널, Flutter, Xcode는 필요 없어요.
+
+| 내 컴퓨터 | 바로 다운로드 |
+| --- | --- |
+| **Mac · Apple Silicon** (Apple M 시리즈 칩) | [Apple Silicon용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.2/MONUN-v0.11.1-beta.2-macOS-Apple-Silicon.dmg) |
+| **Mac · Intel** (Intel 프로세서) | [Intel용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.2/MONUN-v0.11.1-beta.2-macOS-Intel.dmg) |
+| **Windows · x64** | [Windows 설치 프로그램 다운로드 (.exe)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.2/MONUN-v0.11.1-beta.2-Windows-x64-Setup.exe) |
+
+- **Mac 종류를 모르겠다면:** 왼쪽 상단 ** → 이 Mac에 관하여**에서 확인하세요. **칩: Apple M…**이면 Apple Silicon, **프로세서: Intel…**이면 Intel용입니다.
+- **설치:** Mac은 `.dmg`를 열고 **MONUN**을 **응용 프로그램** 폴더로 드래그하세요. Windows는 `.exe`를 열어 설치 마법사를 따라가세요.
+- [Beta 2 릴리스 및 체크섬](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.2)에서 **Assets**를 펼치면 전체 파일을 볼 수 있어요. `.sha256`은 검증용이고, **Source code**는 개발용입니다. 이 베타는 개발자 서명·공증이 적용되지 않았습니다. 출처와 무결성을 확인하기 전에는 실행하지 마세요.
+
 ## 공개 배포 및 라이선스
 
 이 저장소는 검토용 공개 소스입니다. MONUN 자체의 오픈 소스 라이선스는 아직 지정되지 않았으며, 공개 열람이 별도의 재배포·수정 허가를 의미하지 않습니다. 서드파티 조건은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
@@ -19,7 +33,7 @@
 - 크리스마스 아이콘과 icon_history의 이전 아이콘을 유지했습니다. 이 공개 소스에는 설치형 실행 파일이 포함되지 않습니다.
 
 
-## 처음 실행하기
+## 개발자용: 소스에서 실행하기
 
 저장소를 복제하거나 소스 ZIP을 **모두 풀고** `pubspec.yaml`, `lib`, `macos`, `windows`가 함께 있는 폴더를 여세요. 이전 버전과 별도 폴더에 두면 이전 소스 파일도 그대로 보관할 수 있습니다. 이 프로젝트에는 두 운영체제의 실행 구성이 모두 들어 있습니다. `flutter create`를 다시 실행할 필요가 없습니다.
 
