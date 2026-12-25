@@ -1,4 +1,5 @@
 import Cocoa
+import UniformTypeIdentifiers
 import AVFoundation
 import FlutterMacOS
 
@@ -62,7 +63,9 @@ class MainFlutterWindow: NSWindow {
       }
       if call.method == "project" || call.method == "picture" {
         let panel = NSOpenPanel()
-        panel.allowedFileTypes = call.method == "project" ? ["monun"] : ["png","jpg","jpeg"]
+        panel.allowedContentTypes = call.method == "project"
+          ? [UTType(filenameExtension: "monun") ?? UTType(importedAs: "com.studiomonun.project", conformingTo: .data)]
+          : [.png, .jpeg]
         panel.allowsMultipleSelection = false
         panel.beginSheetModal(for: window) { response in
           guard response == .OK, let url = panel.url else { result(nil); return }
@@ -104,7 +107,11 @@ class MainFlutterWindow: NSWindow {
         }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "MONUN." + call.method
-        panel.allowedFileTypes = [call.method]
+        if let type = UTType(filenameExtension: call.method) {
+          panel.allowedContentTypes = [type]
+        } else {
+          panel.allowedContentTypes = [UTType(importedAs: "com.studiomonun.file.\(call.method)", conformingTo: .data)]
+        }
         panel.beginSheetModal(for: window) { response in
           guard response == .OK, let url = panel.url else { result(false); return }
           do {
