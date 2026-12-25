@@ -611,7 +611,7 @@ class _EditorScreenState extends State<EditorScreen>
               children: [
                 DropdownButtonFormField<PaperKind>(
                   key: ValueKey(kind),
-                  value: kind,
+                  initialValue: kind,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: trMaybe('용지 크기')),
                   items: PaperKind.values
@@ -2154,7 +2154,7 @@ class _EditorScreenState extends State<EditorScreen>
           if (!gap)
             DropdownButtonFormField<String>(
               key: ValueKey('attach-$section'),
-              value: ornamentPlacement,
+              initialValue: ornamentPlacement,
               isExpanded: true,
               decoration: InputDecoration(labelText: trMaybe('삽입 위치')),
               items: [
@@ -2171,7 +2171,7 @@ class _EditorScreenState extends State<EditorScreen>
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             key: ValueKey('kind-$section'),
-            value: symbolCategory,
+            initialValue: symbolCategory,
             isExpanded: true,
             decoration: InputDecoration(labelText: trMaybe('기호 분류')),
             items: categories
