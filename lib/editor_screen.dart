@@ -2380,7 +2380,7 @@ class _EditorScreenState extends State<EditorScreen>
       );
 
   Widget _noteGlyph(BeatNode note, [String? preview, int depth = 0]) {
-    final glyphSize = depth == 0 ? 21.0 : 34.0;
+    final glyphSize = depth == 0 ? 18.9 : 42.5;
     final left = note.ornaments.where((m) => m.side == OrnamentSide.left);
     final right = note.ornaments.where((m) => m.side == OrnamentSide.right);
     TextSpan markSpan(Ornament m) => TextSpan(
