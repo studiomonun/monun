@@ -392,6 +392,18 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
     final width = clamp(r.width, min, 1), height = clamp(r.height, min, 1);
     final x = clamp(r.left, 0, 1 - width), y = clamp(r.top, 0, 1 - height);
     if (selected < 0) {
+      final old = frame(-1);
+      if (old.width > 0 && old.height > 0) {
+        for (final b in s.boxes) {
+          if (b.role != '대곡명란' && b.role != '악곡명란') continue;
+          final bw = clamp(b.w * width / old.width, .01, 1);
+          final bh = clamp(b.h * height / old.height, .01, 1);
+          b.x = clamp(x + (b.x - old.left) * width / old.width, 0, 1 - bw);
+          b.y = clamp(y + (b.y - old.top) * height / old.height, 0, 1 - bh);
+          b.w = bw;
+          b.h = bh;
+        }
+      }
       s
         ..x = x
         ..y = y
@@ -1425,7 +1437,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                                       setState(() => selected = i))
                           ]),
                           if (selected >= 0) ...[
-                            if (box.role.isEmpty) positionTools(),
+                            positionTools(),
                             Wrap(spacing: 6, children: [
                               FilterChip(
                                   label: const UiLabel('세로쓰기'),
