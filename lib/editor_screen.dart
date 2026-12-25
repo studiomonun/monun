@@ -2380,7 +2380,7 @@ class _EditorScreenState extends State<EditorScreen>
       );
 
   Widget _noteGlyph(BeatNode note, [String? preview, int depth = 0]) {
-    final glyphSize = depth == 0 ? 25.0 : 34.0;
+    final glyphSize = depth == 0 ? 21.0 : 34.0;
     final left = note.ornaments.where((m) => m.side == OrnamentSide.left);
     final right = note.ornaments.where((m) => m.side == OrnamentSide.right);
     TextSpan markSpan(Ornament m) => TextSpan(
@@ -2423,12 +2423,18 @@ class _EditorScreenState extends State<EditorScreen>
     );
   }
 
+  Alignment _subbeatAlignment(int index, int count, int parentDepth) {
+    if (count != 2 && count != 3) return Alignment.center;
+    final inward = index == 0 ? .35 : index == count - 1 ? -.35 : 0.0;
+    return parentDepth.isEven ? Alignment(0, inward) : Alignment(inward, 0);
+  }
+
   Widget _renderBeat(
     BeatNode node,
     int row,
     int column,
     List<int> path,
-    int depth,
+    int depth, [Alignment glyphAlignment = Alignment.center]
   ) {
     final selected = selectedRow == row &&
         selectedColumn == column &&
@@ -2472,7 +2478,7 @@ class _EditorScreenState extends State<EditorScreen>
           },
           child: Container(
             color: selected ? context.studio.selection : Colors.transparent,
-            alignment: Alignment.center,
+            alignment: glyphAlignment,
             child: selected
                 ? ValueListenableBuilder<TextEditingValue>(
                     valueListenable: customController,
@@ -2521,7 +2527,7 @@ class _EditorScreenState extends State<EditorScreen>
                     ...path,
                     i,
                   ],
-                  depth + 1),
+                  depth + 1, _subbeatAlignment(i, node.children.length, depth)),
             ),
           ),
         ),
@@ -2561,13 +2567,14 @@ class _EditorScreenState extends State<EditorScreen>
       });
   }
 
-  Widget passiveNote(BeatNode n, [int depth = 0]) => n.isLeaf
-      ? Center(child: n.hasContent ? _noteGlyph(n, null, depth) : null)
+  Widget passiveNote(BeatNode n, [int depth = 0, Alignment glyphAlignment = Alignment.center]) => n.isLeaf
+      ? Align(alignment: glyphAlignment, child: n.hasContent ? _noteGlyph(n, null, depth) : null)
       : Flex(
           direction: depth.isEven ? Axis.vertical : Axis.horizontal,
           children: [
-              for (final v in n.children)
-                Expanded(child: passiveNote(v, depth + 1))
+              for (int i = 0; i < n.children.length; i++)
+                Expanded(child: passiveNote(n.children[i], depth + 1,
+                    _subbeatAlignment(i, n.children.length, depth)))
             ]);
   Widget activeNote(int r, int c) => Container(
       key: r == selectedRow && c == selectedColumn ? activeCell : null,
