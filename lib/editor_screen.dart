@@ -1906,20 +1906,20 @@ class _EditorScreenState extends State<EditorScreen>
 
   Widget _notePalette(List<String> items, {bool signs = false}) {
     final p = context.studio;
-    final columns = signs ? 8 : 4;
+    final columns = signs ? items.length : 4;
     final height = signs
-        ? 30.0
+        ? 26.0
         : compactTools
-            ? 36.0
-            : 48.0;
-    final gap = compactTools ? 4.0 : 7.0;
+            ? 30.0
+            : 40.0;
+    final gap = compactTools ? 3.0 : 5.0;
     return Column(children: [
       for (int row = 0; row < items.length; row += columns) ...[
         if (row != 0) SizedBox(height: gap),
         SizedBox(
             height: height,
             child: Row(children: [
-              for (int i = row; i < row + columns; i++) ...[
+              for (int i = row; i < row + columns && i < items.length; i++) ...[
                 if (i > row) SizedBox(width: signs ? 3 : gap),
                 Expanded(child: Builder(builder: (ctx) {
                   final note = items[i];
@@ -1956,10 +1956,10 @@ class _EditorScreenState extends State<EditorScreen>
                                               style: TextStyle(
                                                   height: 1.18,
                                                   fontSize: signs
-                                                      ? 17
+                                                      ? 15
                                                       : compactTools
-                                                          ? 22
-                                                          : 26,
+                                                          ? 19
+                                                          : 22,
                                                   fontFamilyFallback:
                                                       notationFallback,
                                                   fontFamily: fontName,
