@@ -310,18 +310,13 @@ class AppearanceButton extends StatelessWidget {
     if (a == null) return const SizedBox.shrink();
     void open() => showAppearance(context);
     const icon = Icon(Icons.settings_outlined, size: 20);
-    return withLabel
-        ? TextButton.icon(
-            key: const ValueKey('appearance'),
-            onPressed: open,
-            icon: icon,
-            label: const UiLabel('모눈 설정'),
-            style: TextButton.styleFrom(foregroundColor: context.studio.ink))
-        : IconButton(
-            key: const ValueKey('appearance'),
-            tooltip: trMaybe('모눈 설정'),
-            onPressed: open,
-            icon: icon);
+    return IconButton(
+      key: const ValueKey('appearance'),
+      tooltip: trMaybe('모눈 설정'),
+      onPressed: open,
+      icon: icon,
+      color: context.studio.ink,
+    );
   }
 }
 
