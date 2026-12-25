@@ -528,6 +528,12 @@ class ScoreSheet extends StatelessWidget {
                               h,
                               GapLayer(
                                   score: score, lanes: lanes, tools: gapTools)),
+                        for (final mark in score.gapMarks.where((m) => m.isBreath))
+                          rect(
+                            s.x * pw + g.left((mark.lane - 1) ~/ g.across, (mark.lane - 1) % g.across) + g.cell((mark.lane - 1) ~/ g.across),
+                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) + g.lineHeight * (mark.row + 1) / s.countAt((mark.lane - 1) % g.across, score.rows) - 6,
+                            12, 12,
+                            const IgnorePointer(child: FittedBox(child: Text('<', style: TextStyle(color: sheetInk, fontWeight: FontWeight.w500))))),
                         if (placement != null)
                           Positioned.fill(child: GuideOverlay(placement!)),
                       ]))),
