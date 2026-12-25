@@ -280,7 +280,7 @@ class _ExportState extends State<ExportWindow> {
           if (canSplit) ...[
             DropdownButtonFormField<int>(
                 key: const ValueKey('export-part'),
-                value: part ?? -1,
+                initialValue: part ?? -1,
                 isExpanded: true,
                 decoration: InputDecoration(
                     labelText: trMaybe('내보낼 파트'), border: OutlineInputBorder()),
