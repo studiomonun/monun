@@ -531,8 +531,8 @@ class ScoreSheet extends StatelessWidget {
                         for (final mark in score.gapMarks.where((m) => m.isBreath))
                           rect(
                             s.x * pw + g.left((mark.lane - 1) ~/ g.across, (mark.lane - 1) % g.across) + g.cell((mark.lane - 1) ~/ g.across),
-                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) + g.lineHeight * (mark.row + 1) / s.countAt((mark.lane - 1) % g.across, score.rows) - 5.355,
-                            10.71, 10.71,
+                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) + g.lineHeight * (mark.row + 1) / s.countAt((mark.lane - 1) % g.across, score.rows) - 4.8195,
+                            9.639, 9.639,
                             const IgnorePointer(child: CustomPaint(painter: _BreathPainter()))),
                         if (placement != null)
                           Positioned.fill(child: GuideOverlay(placement!)),
@@ -581,7 +581,7 @@ class _BreathPainter extends CustomPainter {
     canvas.drawPath(path, Paint()
       ..color = sheetInk
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
+      ..strokeWidth = 0.9
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round);
   }
