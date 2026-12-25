@@ -615,17 +615,13 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   double previewZoom = 1;
 
   Widget zoomCanvas() => LayoutBuilder(builder: (context, constraints) {
-    final paper = widget.paper;
-    final fit = (constraints.maxWidth / paper.width)
-        .clamp(0.0, constraints.maxHeight / paper.height).toDouble();
     return ClipRect(
-      child: Center(
-        child: OverflowBox(
-          alignment: Alignment.center,
-          minWidth: paper.width * fit * previewZoom,
-          maxWidth: paper.width * fit * previewZoom,
-          minHeight: paper.height * fit * previewZoom,
-          maxHeight: paper.height * fit * previewZoom,
+      child: Transform.scale(
+        scale: previewZoom,
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
           child: canvas(),
         ),
       ),
@@ -633,9 +629,9 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   });
 
   Widget zoomBar() => Row(children: [
-    IconButton(tooltip: '−', onPressed: () => setState(() => previewZoom = (previewZoom - (previewZoom > 2 ? .25 : .05)).clamp(.25, 20.0).toDouble()), icon: const Icon(Icons.remove)),
-    Expanded(child: Slider(min: 0, max: 1, value: (previewZoom <= 1 ? (previewZoom - .25) / .75 * .25 : .25 + (previewZoom - 1) / 19 * .75), onChanged: (v) => setState(() => previewZoom = v <= .25 ? .25 + v * 3 : 1 + (v - .25) / .75 * 19))),
-    IconButton(tooltip: '+', onPressed: () => setState(() => previewZoom = (previewZoom + (previewZoom >= 2 ? .25 : .05)).clamp(.25, 20.0).toDouble()), icon: const Icon(Icons.add)),
+    IconButton(tooltip: '−', onPressed: () => setState(() => previewZoom = (previewZoom - .05).clamp(.25, 3.0).toDouble()), icon: const Icon(Icons.remove)),
+    Expanded(child: Slider(min: .25, max: 3, value: previewZoom, onChanged: (v) => setState(() => previewZoom = v))),
+    IconButton(tooltip: '+', onPressed: () => setState(() => previewZoom = (previewZoom + .05).clamp(.25, 3.0).toDouble()), icon: const Icon(Icons.add)),
     TextButton(onPressed: () => setState(() => previewZoom = 1), child: Text('${(previewZoom * 100).round()}%')),
   ]);
 
