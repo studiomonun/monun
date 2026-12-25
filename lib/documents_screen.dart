@@ -362,9 +362,9 @@ class _DocumentsScreenState extends State<DocumentsScreen>
         elevation: 0,
         margin: const EdgeInsets.only(bottom: 6),
         child: ListTile(
-          leading: SizedBox(width: 48, child: preview),
-          title: Text(title),
-          subtitle: Text(tr(subtitle)),
+          leading: SizedBox(width: 48, height: 48, child: ClipRect(child: preview)),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(tr(subtitle), maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: menu,
           onTap: onTap,
         ),
@@ -486,7 +486,7 @@ class _DocumentsScreenState extends State<DocumentsScreen>
             child: Icon(
               Icons.folder_rounded,
               color: context.studio.accent,
-              size: 72,
+              size: listMode ? 32 : 72,
             ),
           ),
           onTap: () => setState(() {
