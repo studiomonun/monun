@@ -339,7 +339,7 @@ class _Player extends State<Player> {
                   ] else
                     DropdownButtonFormField<String>(
                         key: const ValueKey('voice-picker'),
-                        value: voice,
+                        initialValue: voice,
                         isExpanded: true,
                         decoration:
                             InputDecoration(labelText: trMaybe('듣기 악기')),
