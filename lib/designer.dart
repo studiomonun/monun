@@ -521,7 +521,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
         ..spacing = 1;
     } else {
       b
-        ..frame = true
+        ..frame = false
         ..size = 16;
     }
     final ok = await editCaption(context, b, creating: true, design: true);
@@ -676,7 +676,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                           border: Border.all(
                               color: i == selected
                                   ? color
-                                  : const Color(0x88734c2f),
+                                  : Colors.transparent,
                               width: 1.6))))));
     }
 
