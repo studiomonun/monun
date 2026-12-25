@@ -1453,7 +1453,7 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   int? _rhythmDigit(LogicalKeyboardKey key) {
-    const digits = {
+    final digits = {
       LogicalKeyboardKey.digit1: 1, LogicalKeyboardKey.numpad1: 1,
       LogicalKeyboardKey.digit2: 2, LogicalKeyboardKey.numpad2: 2,
       LogicalKeyboardKey.digit3: 3, LogicalKeyboardKey.numpad3: 3,
