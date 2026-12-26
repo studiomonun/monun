@@ -213,7 +213,9 @@ class _GapLayerState extends State<GapLayer> {
             for (final lane in widget.lanes.entries)
               strip(lane.key, lane.value, actions),
           for (int i = 0; i < widget.score.gapMarks.length; i++)
-            if (!widget.score.gapMarks[i].isBreath && widget.lanes.containsKey(widget.score.gapMarks[i].lane))
+            if (!widget.score.gapMarks[i].isBreath &&
+                widget.lanes.containsKey(widget.score.gapMarks[i].lane) &&
+                widget.score.gapMarks[i].end <= count(widget.score.gapMarks[i].lane))
               placed(i),
           if (preview != null && widget.lanes.containsKey(preview!.lane))
             Positioned.fromRect(

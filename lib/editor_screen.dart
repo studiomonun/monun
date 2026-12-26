@@ -263,6 +263,7 @@ class _EditorScreenState extends State<EditorScreen>
       ..paper = d.paper
       ..title = d.title
       ..sound = d.sound
+      ..notationFont = d.notationFont
       ..modified = d.modified;
     document.pages
       ..clear()
@@ -476,6 +477,7 @@ class _EditorScreenState extends State<EditorScreen>
       'index': index,
       'part': part,
       'sound': document.sound,
+      'notationFont': document.notationFont,
       'paper': document.paper,
       'title': score.title,
       if (full)
@@ -721,6 +723,7 @@ class _EditorScreenState extends State<EditorScreen>
       }
       part = state['part'] as int;
       document.sound = state['sound'];
+      document.notationFont = ScoreDocument.readNotationFont(state['notationFont']);
       document.paper = state['paper'];
       document.title = state['title'];
       pageIndex = index;
@@ -773,7 +776,8 @@ class _EditorScreenState extends State<EditorScreen>
     final (groups, parts) = config;
     final n = groups.isEmpty ? score.rows : groups.reduce((a, b) => a + b);
     if (score.layers.any((grid) => grid.skip(n).any((r) => r[c].hasContent)) ||
-        score.gapMarks.any((g) => g.lane == c + 1 && g.row + g.span > n)) {
+        score.gapMarks.any((g) => score.gapColumn(g.lane) == c &&
+            (g.isBreath ? g.row + 1 >= n : g.end > n))) {
       await _confirm('각을 줄일 수 없습니다', '뒤쪽 정간의 음이나 행간 기호를 먼저 옮기세요.');
       return;
     }
@@ -1778,6 +1782,28 @@ class _EditorScreenState extends State<EditorScreen>
               },
             ),
             const SizedBox(height: 10),
+            Align(alignment: Alignment.centerLeft,
+                child: Text(tr('율명 글꼴'), style: Theme.of(context).textTheme.bodySmall)),
+            DropdownButton<String>(
+                key: const ValueKey('project-notation-font'),
+                isExpanded: true,
+                value: document.notationFont,
+                items: [
+                  for (final e in ScoreDocument.notationFonts.entries)
+                    DropdownMenuItem(value: e.key, child: Text(tr(e.value),
+                        overflow: TextOverflow.ellipsis))
+                ],
+                onChanged: (value) {
+                  if (value == null || value == document.notationFont) return;
+                  setState(() {
+                    _remember();
+                    document.notationFont = value;
+                    status = '프로젝트 율명 글꼴을 변경했습니다.';
+                  });
+                }),
+            Text(tr('설치되지 않은 글꼴은 기본 글꼴로 표시됩니다. 시김새와 전용 기호는 떠이정간체를 유지합니다.'),
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -1900,7 +1926,7 @@ class _EditorScreenState extends State<EditorScreen>
   void _pressNote(String note) {
     if (note == '<') {
       final lane = selectedColumn + 1;
-      final rows = score.style.countAt(selectedColumn % score.perLine, score.rows);
+      final rows = score.style.countAt(selectedColumn, score.rows);
       if (selectedRow + 1 >= rows) return;
       final index = score.gapMarks.indexWhere((m) => m.isBreath && m.lane == lane && m.row == selectedRow);
       if (index >= 0) {
@@ -1977,8 +2003,8 @@ class _EditorScreenState extends State<EditorScreen>
                                                           ? 19
                                                           : 22,
                                                   fontFamilyFallback:
-                                                      notationFallback,
-                                                  fontFamily: fontName,
+                                                      const [fontName, ...notationFallback],
+                                                  fontFamily: signs ? fontName : document.notationFont,
                                                   color: !isLeaf
                                                       ? p.muted
                                                       : active
@@ -2447,9 +2473,12 @@ class _EditorScreenState extends State<EditorScreen>
               ...left.map(markSpan),
               TextSpan(
                   text: preview ?? note.text,
-                  style: preview == null
-                      ? null
-                      : const TextStyle(color: sheetAccent)),
+                  style: TextStyle(
+                      fontFamily: (preview ?? note.text).runes.any(
+                          (r) => r >= 0xe000 && r <= 0xf8ff)
+                          ? fontName : document.notationFont,
+                      fontFamilyFallback: const [fontName, ...notationFallback],
+                      color: preview == null ? null : sheetAccent)),
               ...right.map(markSpan),
             ],
           ),

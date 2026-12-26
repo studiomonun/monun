@@ -379,7 +379,8 @@ class ScoreSheet extends StatelessWidget {
                               ? MouseCursor.defer
                               : movePointer(placement != null),
                           child: Stack(fit: StackFit.expand, children: [
-                            rect(x - l, y - t, bw, bh, CaptionView(b)),
+                            rect(x - l, y - t, bw, bh, CaptionView(b,
+                                hiddenEdges: sharedCaptionEdges(s, b))),
                             if (moving)
                               DecoratedBox(
                                   decoration: BoxDecoration(
@@ -528,12 +529,20 @@ class ScoreSheet extends StatelessWidget {
                               h,
                               GapLayer(
                                   score: score, lanes: lanes, tools: gapTools)),
-                        for (final mark in score.gapMarks.where((m) => m.isBreath))
+                        for (final mark in score.gapMarks.where((m) =>
+                            m.isBreath && m.lane > 0 && m.lane <= score.columns &&
+                            m.row + 1 < s.countAt(m.lane - 1, score.rows)))
                           rect(
-                            s.x * pw + g.left((mark.lane - 1) ~/ g.across, (mark.lane - 1) % g.across) + g.cell((mark.lane - 1) ~/ g.across),
-                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) + g.lineHeight * (mark.row + 1) / s.countAt((mark.lane - 1) % g.across, score.rows) - 4.8195,
+                            s.x * pw + g.left((mark.lane - 1) ~/ g.across,
+                                (mark.lane - 1) % g.across) +
+                                g.cell((mark.lane - 1) ~/ g.across),
+                            s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) +
+                                g.lineHeight * (mark.row + 1) /
+                                    s.countAt(mark.lane - 1, score.rows) - 4.8195,
                             9.639, 9.639,
-                            const IgnorePointer(child: CustomPaint(painter: _BreathPainter()))),
+                            IgnorePointer(
+                                key: ValueKey('breath-${mark.lane}-${mark.row}'),
+                                child: const CustomPaint(painter: _BreathPainter()))),
                         if (placement != null)
                           Positioned.fill(child: GuideOverlay(placement!)),
                       ]))),
@@ -588,3 +597,4 @@ class _BreathPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BreathPainter oldDelegate) => false;
 }
+

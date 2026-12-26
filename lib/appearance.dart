@@ -6,7 +6,7 @@ import 'storage_root.dart';
 enum StudioLook {
   baek('백', '화이트'),
   muk('묵', '다크'),
-  somok('소목', '미색과 브라운'),
+  somok('소목', '따뜻한 미색 지면과 차분한 갈색의 전통미'),
   system('시스템 설정', '기기의 라이트·다크 모드에 맞춥니다.');
 
   const StudioLook(this.label, this.detail);
@@ -50,7 +50,7 @@ class AppearanceStore {
   }
 }
 
-const studioVersion = 'v0.11.1-beta.2';
+const studioVersion = 'v0.11.1-beta.2.5';
 const notationFallback = [
   'Apple SD Gothic Neo',
   'Apple Symbols',
@@ -434,3 +434,4 @@ class _MiniTheme extends StatelessWidget {
                         color: sheetInk, size: 19))))
       ]));
 }
+

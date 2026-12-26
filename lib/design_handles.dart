@@ -109,6 +109,11 @@ Placement resizeFrame(JeongganScore score, int selected, Rect start,
   }
   width = width.clamp(limit, math.max(limit, maxW)).toDouble();
   height = height.clamp(limit, math.max(limit, maxH)).toDouble();
+  if (!snap) {
+    return Placement(anchored(
+        grip.x == 0 ? start.width : width,
+        grip.y == 0 ? start.height : height), null, null);
+  }
   final result = alignFrame(score, selected, anchored(width, height), page,
       resize: true, snap: snap, fromLeft: grip.x < 0, fromTop: grip.y < 0);
   final rect = anchored(grip.x == 0 ? start.width : result.rect.width,

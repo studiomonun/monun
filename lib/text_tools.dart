@@ -20,30 +20,71 @@ const fonts = {
   'Helvetica Neue': 'Helvetica Neue'
 };
 
+enum CaptionEdge { left, top, right, bottom }
+
+/// The score's own rules already paint these edges of attached title boxes.
+/// Suppress the duplicate caption stroke, not the shared rule itself.
+Set<CaptionEdge> sharedCaptionEdges(PageStyle s, CaptionBox b) {
+  final column = s.titleColumnOf(b);
+  if (column == null) return const {};
+  const eps = .00001;
+  bool near(double a, double v) => (a - v).abs() < eps;
+  final end = s.y + s.height;
+  final top = s.y + s.height * s.top;
+  final bottom = end - s.height * s.bottom;
+  final insidePage = b.y >= s.y - eps && b.y + b.h <= end + eps;
+  if (!insidePage) return const {};
+  return {
+    if (column == TitleColumn.outer || s.hasTitle ||
+        (b.y >= top - eps && b.y + b.h <= bottom + eps)) CaptionEdge.left,
+    CaptionEdge.right,
+    if (near(b.y, s.y) ||
+        (column == TitleColumn.inner && !s.hasTitle && s.top > 0 &&
+         near(b.y, top))) CaptionEdge.top,
+    if (near(b.y + b.h, end) ||
+        (column == TitleColumn.inner && !s.hasTitle && s.bottom > 0 &&
+         near(b.y + b.h, bottom))) CaptionEdge.bottom,
+  };
+}
+
 class CaptionView extends StatelessWidget {
   final CaptionBox b;
-  const CaptionView(this.b, {super.key});
+  final Set<CaptionEdge> hiddenEdges;
+  const CaptionView(this.b, {super.key, this.hiddenEdges = const {}});
   @override
   Widget build(BuildContext context) => ClipRect(
-      child:
-          CustomPaint(painter: _Lettering(b), child: const SizedBox.expand()));
+      child: CustomPaint(painter: _Lettering(b, hiddenEdges),
+          child: const SizedBox.expand()));
 }
 
 class _Lettering extends CustomPainter {
   final CaptionBox b;
-  _Lettering(this.b);
+  final Set<CaptionEdge> hiddenEdges;
+  _Lettering(this.b, this.hiddenEdges);
   @override
   bool shouldRepaint(_Lettering old) => true;
   @override
   void paint(Canvas c, Size size) {
     if (size.isEmpty) return;
-    if (b.frame)
-      c.drawRect(
-          (Offset.zero & size).deflate(.4),
-          Paint()
-            ..color = Color(b.ink)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = .8);
+    if (b.frame) {
+      final r = (Offset.zero & size).deflate(.4);
+      final paint = Paint()
+        ..color = Color(b.ink)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8;
+      if (hiddenEdges.isEmpty) {
+        c.drawRect(r, paint);
+      } else {
+        if (!hiddenEdges.contains(CaptionEdge.left))
+          c.drawLine(r.topLeft, r.bottomLeft, paint);
+        if (!hiddenEdges.contains(CaptionEdge.top))
+          c.drawLine(r.topLeft, r.topRight, paint);
+        if (!hiddenEdges.contains(CaptionEdge.right))
+          c.drawLine(r.topRight, r.bottomRight, paint);
+        if (!hiddenEdges.contains(CaptionEdge.bottom))
+          c.drawLine(r.bottomLeft, r.bottomRight, paint);
+      }
+    }
     if (b.text.isEmpty) return;
     final font = TextStyle(
         fontFamily: b.family.isEmpty ? null : b.family,
@@ -522,3 +563,4 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
         ]);
   }
 }
+
