@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'language.dart';
 import 'design_handles.dart';
 import 'desktop_keys.dart';
@@ -52,6 +53,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   void dispose() {
     FocusManager.instance.removeEarlyKeyEventHandler(_nudge);
     scroll.dispose();
+    canvasRevision.dispose();
     super.dispose();
   }
 
@@ -387,19 +389,20 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   }
 
   double clamp(double n, double a, double b) => n.clamp(a, b).toDouble();
-  void place(Rect r) {
+  void place(Rect r, {Rect? startFrame, Map<CaptionBox, Rect>? startTitles}) {
     final min = selected < 0 ? .20 : .01;
     final width = clamp(r.width, min, 1), height = clamp(r.height, min, 1);
     final x = clamp(r.left, 0, 1 - width), y = clamp(r.top, 0, 1 - height);
     if (selected < 0) {
-      final old = frame(-1);
+      final old = startFrame ?? frame(-1);
       if (old.width > 0 && old.height > 0) {
         for (final b in s.boxes) {
           if (b.role != '대곡명란' && b.role != '악곡명란') continue;
-          final bw = clamp(b.w * width / old.width, .01, 1);
-          final bh = clamp(b.h * height / old.height, .01, 1);
-          b.x = clamp(x + (b.x - old.left) * width / old.width, 0, 1 - bw);
-          b.y = clamp(y + (b.y - old.top) * height / old.height, 0, 1 - bh);
+          final from = startTitles?[b] ?? Rect.fromLTWH(b.x, b.y, b.w, b.h);
+          final bw = clamp(from.width * width / old.width, .01, 1);
+          final bh = clamp(from.height * height / old.height, .01, 1);
+          b.x = clamp(x + (from.left - old.left) * width / old.width, 0, 1 - bw);
+          b.y = clamp(y + (from.top - old.top) * height / old.height, 0, 1 - bh);
           b.w = bw;
           b.h = bh;
         }
@@ -421,21 +424,41 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   double initialGap = 0, initialTop = 0, initialBottom = 0;
   Rect base = Rect.zero;
   Offset delta = Offset.zero;
+  final canvasCoordinates = GlobalKey();
+  final canvasRevision = ValueNotifier<int>(0);
+  Offset? pointerStart;
+  Map<CaptionBox, Rect>? initialTitles;
+  // Convert through the fixed page render box, including FittedBox and zoom.
+  // Unlike a moving handle's own local delta, these coordinates do not drift.
+  Offset pagePoint(Offset global) {
+    final render = canvasCoordinates.currentContext?.findRenderObject();
+    return render is RenderBox ? render.globalToLocal(global) : global;
+  }
+  void redrawCanvas() => canvasRevision.value++;
+
   double? vx, hy;
-  void start(int i, {bool direct = false}) {
+  void start(int i, DragStartDetails details) {
     record();
     setState(() {
       selected = i;
       dragging = true;
-      if (direct) fitTitle();
       base = area;
+      initialTitles = i < 0 ? {
+        for (final b in s.boxes)
+          if (b.role == '대곡명란' || b.role == '악곡명란')
+            b: Rect.fromLTWH(b.x, b.y, b.w, b.h),
+      } : null;
+      pointerStart = pagePoint(details.globalPosition);
       delta = Offset.zero;
     });
   }
 
   bool maintaining = false;
   void drag(DragUpdateDetails d, [Grip? grip]) {
-    delta += Offset(d.delta.dx / w, d.delta.dy / h);
+    final origin = pointerStart;
+    if (origin == null) return;
+    final movement = pagePoint(d.globalPosition) - origin;
+    delta = Offset(movement.dx / w, movement.dy / h);
     final keys = HardwareKeyboard.instance;
     final useSnap = snap && keys.isControlPressed && !keys.isAltPressed;
     maintaining = keys.isShiftPressed && (grip?.corner ?? false);
@@ -446,12 +469,15 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
             proportional: maintaining, snap: useSnap);
     vx = result.x;
     hy = result.y;
-    setState(() => place(result.rect));
+    place(result.rect, startFrame: base, startTitles: initialTitles);
+    redrawCanvas();
   }
 
   void end() => setState(() {
         maintaining = false;
         dragging = false;
+        pointerStart = null;
+        initialTitles = null;
         vx = hy = null;
       });
   Future<void> newWindow() async {
@@ -615,6 +641,8 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
   double previewZoom = 1;
 
   Widget zoomCanvas() => LayoutBuilder(builder: (context, constraints) {
+    final pageScale = math.min(constraints.maxWidth / widget.paper.width,
+        constraints.maxHeight / widget.paper.height) * previewZoom;
     return ClipRect(
       child: Transform.scale(
         scale: previewZoom,
@@ -622,7 +650,10 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
         child: SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
-          child: canvas(),
+          child: ValueListenableBuilder<int>(
+            valueListenable: canvasRevision,
+            builder: (_, __, ___) => RepaintBoundary(child: canvas(pageScale)),
+          ),
         ),
       ),
     );
@@ -635,7 +666,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
     TextButton(onPressed: () => setState(() => previewZoom = 1), child: Text('${(previewZoom * 100).round()}%')),
   ]);
 
-  Widget canvas() {
+  Widget canvas(double pageScale) {
     final p = widget.paper;
     final a = area;
     const color = sheetAccent;
@@ -649,6 +680,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
     Widget target(int i) {
       final b = frame(i);
       return Positioned(
+          key: ValueKey('design-target-$i'),
           left: w * b.left,
           top: h * b.top,
           width: w * b.width,
@@ -667,7 +699,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                           caption();
                         },
                   dragStartBehavior: DragStartBehavior.down,
-                  onPanStart: (_) => start(i, direct: true),
+                  onPanStart: (d) => start(i, d),
                   onPanUpdate: (d) => drag(d),
                   onPanEnd: (_) => end(),
                   onPanCancel: end,
@@ -700,24 +732,26 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                           ? 'boundary-$i'
                           : 'boundary-$lineIndex-$i'),
                       behavior: HitTestBehavior.opaque,
-                      onVerticalDragStart: (_) {
+                      onVerticalDragStart: (d) {
                         record();
-                        delta = Offset.zero;
+                        pointerStart = pagePoint(d.globalPosition);
                         base = Rect.fromLTWH(0, row.toDouble(), 0, 0);
                       },
                       onVerticalDragUpdate: (d) {
-                        delta += d.delta;
+                        if (pointerStart == null) return;
+                        delta = pagePoint(d.globalPosition) - pointerStart!;
                         final prev =
                             s.groups.take(i).fold<int>(0, (a, b) => a + b);
                         final sum = s.groups[i] + s.groups[i + 1];
                         final n =
                             (base.top + delta.dy / geo.beatHeight).round() -
                                 prev;
-                        setState(() {
-                          s.groups[i] = n.clamp(1, sum - 1).toInt();
-                          s.groups[i + 1] = sum - s.groups[i];
-                        });
+                        s.groups[i] = n.clamp(1, sum - 1).toInt();
+                        s.groups[i + 1] = sum - s.groups[i];
+                        redrawCanvas();
                       },
+                      onVerticalDragEnd: (_) => end(),
+                      onVerticalDragCancel: end,
                       child: Align(
                           alignment: Alignment.centerLeft,
                           child: Container(
@@ -749,16 +783,16 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                       key: ValueKey('margin-$id'),
                       behavior: HitTestBehavior.opaque,
                       dragStartBehavior: DragStartBehavior.down,
-                      onPanStart: (_) {
+                      onPanStart: (d) {
                         record();
-                        delta = Offset.zero;
+                        pointerStart = pagePoint(d.globalPosition);
                         initialGap = gap;
                         initialTop = s.top;
                         initialBottom = s.bottom;
                       },
                       onPanUpdate: (d) {
-                        delta += d.delta;
-                        setState(() {
+                        if (pointerStart == null) return;
+                        delta = pagePoint(d.globalPosition) - pointerStart!;
                           if (sideways) {
                             final width = clamp(initialGap - delta.dx, 0,
                                 grid * 3 / (units + 3));
@@ -774,6 +808,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                                 .30);
                             final other = upper ? s.bottom : s.top;
                             if (snap &&
+                                HardwareKeyboard.instance.isControlPressed &&
                                 !HardwareKeyboard.instance.isAltPressed &&
                                 (value - other).abs() * h * s.height < 5)
                               value = other;
@@ -783,8 +818,10 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                               s.bottom = value;
                             }
                           }
-                        });
+                        redrawCanvas();
                       },
+                      onPanEnd: (_) => end(),
+                      onPanCancel: end,
                       child: Center(
                           child: Container(
                               width: sideways ? 23 : 36,
@@ -814,7 +851,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                               behavior: HitTestBehavior.opaque,
                               onTap: () => setState(() => selected = -1),
                               dragStartBehavior: DragStartBehavior.down,
-                              onPanStart: (_) => start(-1),
+                              onPanStart: (d) => start(-1, d),
                               onPanUpdate: (d) => drag(d),
                               onPanEnd: (_) => end(),
                               onPanCancel: end,
@@ -825,8 +862,11 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                                 showRuleGrip: true,
                                 editTitle: editSong,
                                 editRhythm: editDrum,
-                                ruleChange: (v) =>
-                                    setState(() => s.rulePosition = v),
+                                ruleChange: (v) {
+                                  s.rulePosition = v;
+                                  redrawCanvas();
+                                },
+                                ruleEnd: end,
                                 lockText: true,
                                 insert: (x, y, bw, bh, vertical) => caption(
                                     add: true,
@@ -843,7 +883,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                           top: p.margin,
                           width: w,
                           height: h,
-                          child: Stack(clipBehavior: Clip.none, children: [
+                          child: Stack(key: canvasCoordinates, clipBehavior: Clip.none, children: [
                             if (guides && (dragging || picking)) ...[
                               for (final x in [.25, .5, .75])
                                 marker(w * x, 0, 1, h, guideInk),
@@ -900,10 +940,11 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
                                   child: DesignHandles(
                                       area: a,
                                       page: Size(w, h),
+                                      screenScale: pageScale,
                                       grid: selected < 0,
                                       dividers: dividers,
                                       shift: maintaining,
-                                      start: () => start(selected),
+                                      start: (d) => start(selected, d),
                                       end: end,
                                       update: drag)),
                             if (picking)
@@ -1665,3 +1706,4 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
               ]);
       }));
 }
+

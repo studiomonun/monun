@@ -1,6 +1,6 @@
 import 'language.dart';
 import 'dart:math' as math;
-import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/gestures.dart' show DragStartBehavior, DragStartDetails, DragUpdateDetails;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'appearance.dart';
@@ -122,16 +122,19 @@ Placement resizeFrame(JeongganScore score, int selected, Rect start,
 class DesignHandles extends StatelessWidget {
   final Rect area;
   final Size page;
+  final double screenScale;
   final bool grid;
   // Local divider centers, in unscaled points, to keep the grips clear of daegang controls.
   final List<double> dividers;
-  final VoidCallback start, end;
+  final ValueChanged<DragStartDetails> start;
+  final VoidCallback end;
   final void Function(DragUpdateDetails, Grip) update;
   final bool shift;
   const DesignHandles(
       {super.key,
       required this.area,
       required this.page,
+      this.screenScale = 1,
       required this.start,
       required this.end,
       required this.update,
@@ -142,9 +145,10 @@ class DesignHandles extends StatelessWidget {
   Widget build(BuildContext context) {
     final frame = Rect.fromLTWH(area.left * page.width, area.top * page.height,
         area.width * page.width, area.height * page.height);
-    final size = grid ? 24.0 : 18.0;
-    final dx = math.max(size * 1.25, frame.width / 2),
-        dy = math.max(size * 1.25, frame.height / 2);
+    final scale = screenScale.clamp(.15, 8.0).toDouble();
+    final size = (26 / scale).clamp(12.0, 68.0).toDouble();
+    final dx = math.max(size * .60, frame.width / 2),
+        dy = math.max(size * .60, frame.height / 2);
     double sideCenter() {
       final center = frame.height / 2;
       if (!grid || dividers.isEmpty) return center;
@@ -157,7 +161,7 @@ class DesignHandles extends StatelessWidget {
           for (final edge in dividers) {
             space = math.min(space, (edge - y).abs());
           }
-          if (space >= 29) return y;
+          if (space >= size * 1.25) return y;
           if (space > clearance) {
             best = y;
             clearance = space;
@@ -191,29 +195,22 @@ class DesignHandles extends StatelessWidget {
                           : 'resize-${grip.name}'),
                       behavior: HitTestBehavior.opaque,
                       dragStartBehavior: DragStartBehavior.down,
-                      onPanStart: (_) => start(),
+                      onPanStart: start,
                       onPanUpdate: (d) => update(d, grip),
                       onPanEnd: (_) => end(),
                       onPanCancel: end,
                       child: Center(
                           child: Container(
-                              width: grip.corner
-                                  ? 11
-                                  : grip.x == 0
-                                      ? 19
-                                      : 8,
-                              height: grip.corner
-                                  ? 11
-                                  : grip.x == 0
-                                      ? 8
-                                      : 19,
+                              width: (grip.corner ? 9 : grip.x == 0 ? 15 : 7) / scale,
+                              height: (grip.corner ? 9 : grip.x == 0 ? 7 : 15) / scale,
                               decoration: BoxDecoration(
                                   color: Colors.white,
-                                  border: Border.all(color: color, width: 1.8),
+                                  border: Border.all(color: color, width: 1.5 / scale),
                                   borderRadius: BorderRadius.circular(
-                                      grip.corner ? 6 : 4))))))));
+                                      (grip.corner ? 3 : 4) / scale))))))));
     }
 
     return Stack(children: [for (final grip in Grip.values) buildGrip(grip)]);
   }
 }
+

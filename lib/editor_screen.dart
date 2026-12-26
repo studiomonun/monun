@@ -81,7 +81,8 @@ class _EditorScreenState extends State<EditorScreen>
         [...document.pages]..[pageIndex] = score,
         pageIndex,
         (n) => _noteGlyph(n),
-        isLeaf && customController.text != selectedNode.text);
+        isLeaf && customController.text != selectedNode.text,
+        depthGlyph: (n, depth) => _noteGlyph(n, null, depth));
   }
 
   void previewPages() {
@@ -95,7 +96,8 @@ class _EditorScreenState extends State<EditorScreen>
             paper: paper,
             initial: pageIndex,
             pending: pending,
-            glyph: (n) => _noteGlyph(n))));
+            glyph: (n) => _noteGlyph(n),
+            depthGlyph: (n, depth) => _noteGlyph(n, null, depth))));
   }
 
   TextEditingValue? draftRedo;
@@ -986,7 +988,8 @@ class _EditorScreenState extends State<EditorScreen>
 
   void _stopGap() => setState(() => pendingGap = null);
   void _putGap(GapMark mark, {int? replace}) {
-    if (!mark.fits(score.rows, score.columns, lines: score.style.lines)) return;
+    if (!mark.fits(score.rows, score.columns, lines: score.style.lines) ||
+        mark.end > score.gapRowCount(mark.lane)) return;
     final marks = score.gapMarks;
     for (int i = 0; i < marks.length; i++) {
       if (i != replace && marks[i].intersects(mark)) {
@@ -1007,7 +1010,7 @@ class _EditorScreenState extends State<EditorScreen>
     });
   }
 
-  Future<void> _gapDialog(int lane, int row, [int? index]) async {
+  Future<void> _gapDialog(int lane, int row, [int? index, GapMark? slot]) async {
     final choices = <Ornament>[
       ...quickMarks.map(gapSymbol),
       ...librarySymbols.where((s) => _sectionOf(s) != 2 && !quickIds.contains(s.id)).map(gapSymbol),
@@ -1019,13 +1022,13 @@ class _EditorScreenState extends State<EditorScreen>
     }
     final existing = index == null ? null : score.gapMarks[index];
     final initial = existing ??
-        GapMark(lane, row,
-            pendingGap ?? (choices.isEmpty ? waveSymbol : choices.first));
+        (slot ?? GapMark(lane, row, waveSymbol)).copyWith(
+            symbol: pendingGap ?? (choices.isEmpty ? waveSymbol : choices.first));
     if (!initial.isWave && !choices.any((s) => s.id == initial.symbol.id))
       choices.add(initial.symbol);
-    int end = lane > 0 ? score.style.countAt(lane - 1, score.rows) : score.rows;
+    int end = score.gapRowCount(lane);
     for (final other in score.gapMarks) {
-      if (other.lane == lane && other.row > row && other.row < end)
+      if (!other.isBreath && other.lane == lane && other.row > row && other.row < end)
         end = other.row;
     }
     final result = await showGapDialog(context,
@@ -1033,7 +1036,8 @@ class _EditorScreenState extends State<EditorScreen>
         initial: initial,
         editing: index != null,
         perLine: score.perLine,
-        maxSpan: end - row);
+        maxSpan: end - row,
+        firstEnd: score.gapSlotAt(lane, initial.start, initial.symbol, part: part).endOffset);
     if (result == null || !mounted) return;
     if (result.mark == null && index != null) {
       setState(() {
@@ -1189,10 +1193,10 @@ class _EditorScreenState extends State<EditorScreen>
         section);
   }
 
-  void _changeMark(int index, Ornament mark) {
-    if (!isLeaf) return;
+  void _changeMark(int index, Ornament mark, {bool record = true}) {
+    if (!isLeaf || index >= selectedNode.ornaments.length) return;
     setState(() {
-      _remember();
+      if (record) _remember();
       selectedNode.ornaments[index] = mark;
     });
   }
@@ -2294,6 +2298,7 @@ class _EditorScreenState extends State<EditorScreen>
     );
   }
 
+  bool resizingOrnament = false;
   Widget _markEditor(int index, Ornament mark) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Column(
@@ -2335,15 +2340,29 @@ class _EditorScreenState extends State<EditorScreen>
                 ),
                 Expanded(
                   child: Slider(
-                    min: .4,
-                    max: 1.2,
-                    divisions: 8,
+                    min: Ornament.minScale,
+                    max: Ornament.maxScale,
+                    divisions: 44,
                     value: mark.scale,
                     label: '${(mark.scale * 100).round()}%',
-                    onChanged: (v) =>
-                        _changeMark(index, mark.copyWith(scale: v)),
+                    onChangeStart: (_) {
+                      resizingOrnament = true;
+                      undoStack.add(_snapshot(false));
+                      if (undoStack.length > 60) undoStack.removeAt(0);
+                      redoStack.clear();
+                    },
+                    onChanged: (v) => _changeMark(index,
+                        mark.copyWith(scale: v), record: !resizingOrnament),
+                    onChangeEnd: (_) {
+                      resizingOrnament = false;
+                      _queueSave();
+                    },
                   ),
                 ),
+                SizedBox(width: 42, child: Text(
+                    '${(mark.scale * 100).round()}%',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontSize: 12))),
               ],
             ),
           ],
@@ -2398,7 +2417,7 @@ class _EditorScreenState extends State<EditorScreen>
       );
 
   Widget _noteGlyph(BeatNode note, [String? preview, int depth = 0]) {
-    final glyphSize = depth == 0 ? 17.0 : 42.5;
+    final glyphSize = noteGlyphPointSize(depth);
     final left = note.ornaments.where((m) => m.side == OrnamentSide.left);
     final right = note.ornaments.where((m) => m.side == OrnamentSide.right);
     TextSpan markSpan(Ornament m) => TextSpan(
@@ -2412,7 +2431,8 @@ class _EditorScreenState extends State<EditorScreen>
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+        padding: EdgeInsets.symmetric(horizontal: depth >= 2 ? .75 : 3,
+            vertical: depth >= 2 ? .25 : 1),
         child: Text.rich(
           TextSpan(
             style: TextStyle(
@@ -2609,7 +2629,8 @@ class _EditorScreenState extends State<EditorScreen>
           ? null
           : GapTools(
               pending: pendingGap,
-              choose: (lane, row) => _gapDialog(lane, row),
+              part: part,
+              choose: (slot) => _gapDialog(slot.lane, slot.row, null, slot),
               place: _putGap,
               edit: (index) {
                 final m = score.gapMarks[index];
@@ -3329,3 +3350,4 @@ class _EditorScreenState extends State<EditorScreen>
                         ]);
                   })))));
 }
+

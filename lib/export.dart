@@ -70,11 +70,11 @@ Future<void> exportDialog(
     List<JeongganScore> pages,
     int current,
     Widget Function(BeatNode) glyph,
-    bool pending) async {
+    bool pending, {Widget Function(BeatNode, int)? depthGlyph}) async {
   final result = await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => ExportWindow(doc, pages, current, glyph, pending));
+      builder: (_) => ExportWindow(doc, pages, current, glyph, pending, depthGlyph: depthGlyph));
   if (result != null && context.mounted)
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(tr('$result 파일을 저장했습니다.'))));
@@ -85,10 +85,11 @@ class ExportWindow extends StatefulWidget {
   final List<JeongganScore> pages;
   final int current;
   final Widget Function(BeatNode) glyph;
+  final Widget Function(BeatNode, int)? depthGlyph;
   final bool pending;
   const ExportWindow(
       this.doc, this.pages, this.current, this.glyph, this.pending,
-      {super.key});
+      {super.key, this.depthGlyph});
   @override
   State<ExportWindow> createState() => _ExportState();
 }
@@ -124,7 +125,7 @@ class _ExportState extends State<ExportWindow> {
   }
 
   Widget beat(BeatNode n, [int depth = 0]) => n.isLeaf
-      ? Center(child: n.hasContent ? widget.glyph(n) : null)
+      ? Center(child: n.hasContent ? (widget.depthGlyph?.call(n, depth) ?? widget.glyph(n)) : null)
       : Flex(
           direction: depth.isEven ? Axis.vertical : Axis.horizontal,
           children: [
@@ -438,3 +439,4 @@ class _ExportState extends State<ExportWindow> {
                     ])))));
   }
 }
+
