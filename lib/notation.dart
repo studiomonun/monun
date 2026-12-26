@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 const names = [
   '황종',
   '대려',
@@ -161,6 +163,9 @@ int suggestedLines(int beats) => beats <= 4
             ? 2
             : 1;
 
+enum TitleColumn { outer, inner }
+enum TitleBoundary { joint, score }
+
 class PageStyle {
   // Only used while the designer route is open. Stored dimensions belong to the score.
   int? designRows, designAcross;
@@ -175,35 +180,75 @@ class PageStyle {
   CaptionBox? songBox;
   double? plainLeading;
   double? originalOuter, originalInner;
-  void setOuterWidth(double value) {
-    for (final b in boxes) {
-      if (b.role == '대곡명란' &&
-          width * value >= .01 &&
-          (b.x - x - width * (1 - outer)).abs() < .00001 &&
-          (b.w - width * outer).abs() < .00001) {
-        b.x = x + width * (1 - value);
-        b.w = width * value;
-      }
-      if (b.role == '악곡명란' &&
-          (b.x - (x + width * (1 - outer - inner))).abs() < .00001 &&
-          (b.w - width * inner).abs() < .00001) {
-        b.x = x + width * (1 - value - inner);
-      }
+  static const _edgeTolerance = .00001;
+  double get rightEdge => x + width;
+  double get titleJoint => rightEdge - width * outer;
+  double get titleScoreEdge => rightEdge - width * (outer + inner);
+
+  // Existing files need no new attachment flag. Only the standard title
+  // columns whose geometry still matches the reserved margin are linked.
+  // Freely placed or duplicated title boxes remain independent.
+  TitleColumn? titleColumnOf(CaptionBox b) {
+    bool near(double a, double v) => (a - v).abs() < _edgeTolerance;
+    if (b.role == '대곡명란' && outer > 0 &&
+        near(b.x, titleJoint) && near(b.w, width * outer)) {
+      return TitleColumn.outer;
     }
-    outer = value;
+    if (b.role == '악곡명란' && inner > 0 &&
+        near(b.x, titleScoreEdge) && near(b.w, width * inner)) {
+      return TitleColumn.inner;
+    }
+    return null;
   }
 
-  void setInnerWidth(double value) {
-    for (final b in boxes) {
-      if (b.role == '악곡명란' &&
-          width * value >= .01 &&
-          (b.x - x - width * (1 - outer - inner)).abs() < .00001 &&
-          (b.w - width * inner).abs() < .00001) {
-        b.x = x + width * (1 - outer - value);
-        b.w = width * value;
+  double _minimumTitleWidth(TitleColumn column) =>
+      boxes.any((b) => titleColumnOf(b) == column) ? (.01 + 1e-9) / width : 0;
+
+  void _setTitleWidths(double outerValue, double innerValue) {
+    final attached = {for (final b in boxes) b: titleColumnOf(b)};
+    final minimumOuter = attached.containsValue(TitleColumn.outer) ? (.01 + 1e-9) / width : 0.0;
+    outer = outerValue.clamp(minimumOuter, .30).toDouble();
+    // Use the old attachment snapshot: changing outer moves the inner column.
+    final minimumInner = attached.containsValue(TitleColumn.inner) ? (.01 + 1e-9) / width : 0.0;
+    inner = innerValue.clamp(minimumInner, .30).toDouble();
+    for (final entry in attached.entries) {
+      final b = entry.key;
+      switch (entry.value) {
+        case TitleColumn.outer:
+          b.x = titleJoint;
+          b.w = width * outer;
+          break;
+        case TitleColumn.inner:
+          b.x = titleScoreEdge;
+          b.w = width * inner;
+          break;
+        case null:
+          break;
       }
     }
-    inner = value;
+  }
+
+  void setOuterWidth(double value) => _setTitleWidths(value, inner);
+  void setInnerWidth(double value) => _setTitleWidths(outer, value);
+
+  /// Drag a single shared rule. When the two title columns touch, their
+  /// outer edges stay fixed and the joint redistributes their available width.
+  /// [position] is an absolute normalized coordinate in the printable page.
+  void moveTitleBoundary(TitleBoundary boundary, double position) {
+    if (!position.isFinite || width <= 0) return;
+    final offset = (rightEdge - position) / width;
+    if (boundary == TitleBoundary.score) {
+      setInnerWidth(offset - outer);
+    } else if (inner > 0) {
+      final total = outer + inner;
+      final lo = math.max(_minimumTitleWidth(TitleColumn.outer), total - .30);
+      final hi = math.min(.30, total - _minimumTitleWidth(TitleColumn.inner));
+      if (hi < lo) return;
+      final next = offset.clamp(lo, hi).toDouble();
+      _setTitleWidths(next, total - next);
+    } else {
+      setOuterWidth(offset);
+    }
   }
 
   // List order is also paint order. Never release title margins on reorder.
@@ -428,3 +473,4 @@ class PageStyle {
     ..designRows = designRows
     ..designAcross = designAcross;
 }
+
