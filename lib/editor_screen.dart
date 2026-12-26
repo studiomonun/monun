@@ -963,7 +963,6 @@ class _EditorScreenState extends State<EditorScreen>
   bool useGap = false;
   bool useExpressionGap = false;
   bool _usesGap(int section) => section == 0 ? useGap : section == 1 && useExpressionGap;
-  bool _lengthGap(LibrarySymbol s) => s.name.replaceAll(RegExp(r'\s+'), '').contains('길이표') || s.name.replaceAll(RegExp(r'\s+'), '').contains('길이반길이표');
   Ornament? pendingGap;
 
   void _armGap(Ornament symbol) {
@@ -1115,7 +1114,7 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   void _addOrnament(LibrarySymbol symbol, int section) {
-    if (_usesGap(section) || (section != 2 && _lengthGap(symbol))) {
+    if (_usesGap(section)) {
       _armGap(gapSymbol(symbol));
       return;
     }
@@ -2227,7 +2226,7 @@ class _EditorScreenState extends State<EditorScreen>
                     message: '${s.name} · ${s.code} · ${s.labelStatus}',
                     child: OutlinedButton(
                       key: ValueKey('symbol-${s.id}'),
-                      onPressed: gap || (!rhythm && _lengthGap(s)) ||
+                      onPressed: gap ||
                               isLeaf &&
                                   selectedNode.ornaments.length <
                                       BeatNode.maxOrnaments
@@ -2399,7 +2398,7 @@ class _EditorScreenState extends State<EditorScreen>
       );
 
   Widget _noteGlyph(BeatNode note, [String? preview, int depth = 0]) {
-    final glyphSize = depth == 0 ? 18.9 : 42.5;
+    final glyphSize = depth == 0 ? 17.0 : 42.5;
     final left = note.ornaments.where((m) => m.side == OrnamentSide.left);
     final right = note.ornaments.where((m) => m.side == OrnamentSide.right);
     TextSpan markSpan(Ornament m) => TextSpan(
