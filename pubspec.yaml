@@ -1,7 +1,7 @@
 name: jeongganbo_studio
 description: Cross-platform Jeongganbo notation editor with recursive beat subdivision.
 publish_to: 'none'
-version: 0.11.1-beta.2+22
+version: 0.11.1-beta.2.5+23
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
