@@ -12,11 +12,11 @@ void main() {
   test('Translation coverage, interpolation and user labels', () {
     addTearDown(() => language.value = 0);
     for (final row in translations.entries) {
-      expect(row.value.length, 4, reason: row.key);
+      expect(row.value.length, languages.length - 1, reason: row.key);
       expect(row.value.every((v) => v.trim().isNotEmpty), isTrue,
           reason: row.key);
     }
-    for (int i = 1; i <= 4; i++) {
+    for (int i = 1; i < languages.length; i++) {
       language.value = i;
       for (final text in [
         '10박 · 2줄',
@@ -43,7 +43,7 @@ void main() {
       expect(tr('黃'), '黃');
     }
   });
-  for (int locale = 1; locale < 5; locale++) {
+  for (int locale = 1; locale < languages.length; locale++) {
     testWidgets('Library, help and editor in ${languages[locale]}', (t) async {
       size(t);
       language.value = locale;

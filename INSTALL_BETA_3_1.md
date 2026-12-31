@@ -20,3 +20,12 @@ Ubuntu 24.04 LTS amd64 기준입니다. .deb는 배포판의 패키지 설치 �
 
 ## 업데이트 전 / Before updating
 작업 중인 모든 문서를 저장하고 백업해 주세요. 기존 버전과 설치 파일은 보존합니다. 업데이트 도구는 다운로드와 체크섬 검증 후 사용자가 별도로 선택했을 때만 설치 파일을 엽니다. 자동 설치하거나 기존 문서를 삭제하지 않습니다.
+
+## Deutsch — Installations- und Sicherheitshinweise
+Laden Sie MONUN ausschließlich aus dem oben verlinkten offiziellen GitHub-Release für Ihr Betriebssystem und Ihre Prozessorarchitektur herunter. Vergleichen Sie die SHA-256-Prüfsumme der Datei mit der zugehörigen Prüfsummendatei. Bei Abweichungen nicht installieren. Beachten Sie die im Release dokumentierte Signatur und gegebenenfalls die Apple-Notarisierung. Deaktivieren Sie keine Sicherheitsfunktionen des Betriebssystems.
+
+- macOS: Wählen Sie Apple Silicon (arm64) oder Intel (x64). Lesen Sie die Hinweise im DMG, bevor Sie die App in den Programme-Ordner kopieren. Bei einer Gatekeeper-Warnung prüfen Sie Quelle und Signatur und beachten Sie die verlinkte Apple-Anleitung.
+- Windows: Verwenden Sie die x64-Installationsdatei. Bei einer SmartScreen-Warnung prüfen Sie Quelle und Signatur; führen Sie die Datei bei Unsicherheit nicht aus.
+- Linux: Die Pakete sind für Ubuntu 24.04 LTS amd64 vorgesehen. Andere Linux-Distributionen und ARM64 sind nicht geprüft. Installieren Sie das .deb mit der Paketverwaltung oder entpacken Sie das portable Archiv.
+
+Speichern und sichern Sie Ihre Partituren vor einem Update. MONUN prüft neue Dateien vor dem Öffnen auf ihre SHA-256-Prüfsumme. Eine Installation erfolgt nur nach Ihrer ausdrücklichen Auswahl und nicht automatisch.
