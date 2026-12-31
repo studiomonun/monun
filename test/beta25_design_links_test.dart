@@ -77,10 +77,10 @@ void main() {
     expect(sharedCaptionEdges(s, s.boxes[1]), isEmpty);
   });
 
-  test('free movement no longer supplies magnetic guides', () {
+  test('free designer movement can skip candidate guides', () {
     final score = JeongganScore.empty(layout: linkedStyle());
     final p = alignFrame(score, 0, const Rect.fromLTWH(.151, .121, .1, .2),
-        const Size(500, 700), snap: false);
+        const Size(500, 700), snap: false, collectGuides: false);
     expect(p.rect.left, closeTo(.151, 1e-10));
     expect(p.rect.top, closeTo(.121, 1e-10));
     expect(p.x, isNull);

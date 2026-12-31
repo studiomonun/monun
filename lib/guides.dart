@@ -14,11 +14,12 @@ class Placement {
 Placement alignFrame(JeongganScore score, int index, Rect raw, Size page,
     {bool resize = false,
     bool snap = true,
+    bool collectGuides = true,
     bool fromLeft = false,
     bool fromTop = false}) {
-  // The normal drag path does not need the potentially hundreds of
-  // alignment candidates. Keep the same bounds without scanning the score.
-  if (!snap) {
+  // A free drag can explicitly skip alignment candidates. With snapping off
+  // but guides enabled, preserve the original non-magnetic guide behavior.
+  if (!snap && !collectGuides) {
     final min = index < 0 ? .20 : .01;
     final w = raw.width.clamp(min, 1.0).toDouble();
     final h = raw.height.clamp(min, 1.0).toDouble();

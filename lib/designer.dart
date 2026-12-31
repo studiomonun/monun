@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'language.dart';
 import 'design_handles.dart';
-import 'desktop_keys.dart';
 import 'score_geometry.dart';
 import 'rhythm_input.dart';
 import 'appearance.dart';
@@ -503,7 +502,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
     }
     final result = grip == null
         ? alignFrame(preview, selected, base.shift(delta), Size(w, h),
-            snap: useSnap)
+            snap: useSnap, collectGuides: useSnap)
         : resizeFrame(preview, selected, base, delta, Size(w, h), grip,
             proportional: maintaining, snap: useSnap);
     vx = result.x;
