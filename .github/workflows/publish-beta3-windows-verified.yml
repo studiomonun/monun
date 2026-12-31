@@ -1,0 +1,96 @@
+name: Publish verified MONUN Beta 3.0 Windows installer
+run-name: Publish Beta 3.0 Windows from verified build
+on:
+  push:
+    branches:
+      - delivery/beta-3.0-windows
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: monun-beta3-windows-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Verify and publish existing Windows installer
+    if: github.repository == 'studiomonun/monun' && github.ref == 'refs/heads/delivery/beta-3.0-windows'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v0.11.1-beta.3.0
+      SOURCE_SHA: 3cc1866f724e42e8ce2d98b414ae18c79bbdfa31
+      ORIGINAL_RUN: '52958363323'
+      WIN_JOB: '163964837622'
+      ARTIFACT_ID: '18326732723'
+      ARCHIVE_SHA: 99a4fa93accd28d6a1eaab4bf7c98de2e5c91f41cd2b3418905fed9971b247df
+    steps:
+      - name: Check source commit and verified Windows artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGINAL_RUN" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .status == "completed"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$WIN_JOB" | jq -e --argjson run "$ORIGINAL_RUN" '.run_id == $run and .conclusion == "success" and .name == "Windows x64 installer"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGINAL_RUN/artifacts" | jq -e --argjson id "$ARTIFACT_ID" --arg digest "sha256:$ARCHIVE_SHA" '.artifacts[] | select(.id == $id and .name == "monun-beta3-windows" and .expired == false and .digest == $digest)' >/dev/null
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[] | .ref')
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "'$TAG'") | .id')
+          test -z "$tags"
+          test -z "$releases"
+      - name: Download original artifact and verify archive and files
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/monun-windows.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$archive"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$archive" | sha256sum -c -
+          mkdir -p dist
+          python3 - "$archive" "$TAG" <<'PY'
+          import pathlib, sys, zipfile
+          archive, tag = sys.argv[1:]
+          name = f"MONUN-{tag}-Windows-x64-Setup.exe"
+          expected = {name, name + ".sha256"}
+          with zipfile.ZipFile(archive) as z:
+              items = [i for i in z.infolist() if not i.is_dir()]
+              assert len(items) == 2
+              assert {pathlib.PurePosixPath(i.filename).name for i in items} == expected
+              for item in items:
+                  target = pathlib.Path("dist") / pathlib.PurePosixPath(item.filename).name
+                  target.write_bytes(z.read(item))
+          PY
+          cd dist
+          test -s "MONUN-$TAG-Windows-x64-Setup.exe"
+          test -s "MONUN-$TAG-Windows-x64-Setup.exe.sha256"
+          sha256sum -c "MONUN-$TAG-Windows-x64-Setup.exe.sha256"
+      - name: Publish Windows prerelease without altering existing tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/monun-notes.md" <<'NOTES'
+          # MONUN Beta 3.0
+          Beta 2.5 후속 테스트 버전입니다. 기존 Beta 2 및 2.5는 보존합니다.
+
+          ## 이번 개선
+          - 정간 율명과 시김새 크기·배치, 소박 기준 행간 기호 정밀도 개선
+          - 악곡명란 경계 연동, 여백 조절, 확대·이동과 레이아웃 조작 개선
+          - 사용자 글꼴, 글자 굵기, 캡션 색상 및 복합박 호흡표 개선
+          - 색상 디스크·HEX·하이라이트 투명도 동기화 및 사용자 지정 색상 대화상자 수정
+          - 지원 언어별 소목 테마 설명 개선
+
+          ## 배포 상태
+          - Windows x64: 설치 파일 및 SHA-256 제공. GitHub 빌드, 정적 분석, 전체 테스트, 무인 설치 확인 완료.
+          - macOS: 사용자 실기기 로그에서 릴리스 소스 3cc1866의 정적 분석 문제 없음, 자동화 테스트 116/116 통과. GitHub의 macOS 빌드는 시작 전에 취소되어 설치 파일은 아직 제공하지 않습니다.
+          - Apple Developer ID 서명·공증 및 전체 GUI 사용성 검증 미완료. 기존 악보는 복사본으로 먼저 시험하세요.
+          - Linux 설치 파일 및 독일어 UI는 이 릴리스 범위에 포함되지 않습니다.
+          NOTES
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "MONUN Beta 3.0" --notes-file "$RUNNER_TEMP/monun-notes.md" --draft --prerelease
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish --jq '.isDraft and .isPrerelease and (.targetCommitish == "'$SOURCE_SHA'")')" = true
+          mkdir -p "$RUNNER_TEMP/release-check"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'MONUN-*' --dir "$RUNNER_TEMP/release-check"
+          test "$(find "$RUNNER_TEMP/release-check" -maxdepth 1 -type f | wc -l)" -eq 2
+          for f in dist/*; do cmp "$f" "$RUNNER_TEMP/release-check/$(basename "$f")"; done
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets --jq '(.isDraft == false) and .isPrerelease and ((.assets | length) == 2)')" = true
