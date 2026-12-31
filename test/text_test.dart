@@ -34,6 +34,7 @@ void main() {
           child: const Text('open-format'))))));
     await t.tap(find.text('open-format'));
     await t.pumpAndSettle();
+    expect(t.takeException(), isNull, reason: 'Caption formatting dialog');
     Future<void> tap(Finder f) async {
       await t.ensureVisible(f);
       await t.pumpAndSettle();
@@ -42,6 +43,7 @@ void main() {
       expect(t.takeException(), isNull, reason: 'Widget action: $f');
     }
     await tap(find.byKey(const ValueKey('custom-color-false')));
+    expect(find.byKey(const ValueKey('custom-color-dialog')), findsOneWidget);
     final disk = find.byKey(const ValueKey('color-disk'));
     final hex = find.byKey(const ValueKey('custom-color-hex'));
     final oldHex = t.widget<TextField>(hex).controller!.text;
