@@ -28,12 +28,18 @@ class BeatFraction {
       denominator == 1 ? '$numerator' : '$numerator/$denominator';
 }
 
+/// Baseline glyph point sizes before the renderer fits the available cell.
+double noteGlyphPointSize(int depth) =>
+    depth == 0 ? 17.0 : depth == 1 ? 42.5 : 42.5 * 1.30;
+
 enum OrnamentSide { left, right }
 
 class Ornament {
   final String id, name, text;
   final OrnamentSide side;
   final double scale;
+  static const minScale = .20;
+  static const maxScale = 2.40;
   const Ornament({
     required this.id,
     required this.name,
@@ -65,7 +71,7 @@ class Ornament {
       throw const FormatException('invalid ornament');
     }
     final scale = json['scale'] ?? .62;
-    if (scale is! num || !scale.isFinite || scale < .4 || scale > 1.2) {
+    if (scale is! num || !scale.isFinite || scale < minScale || scale > maxScale) {
       throw const FormatException('invalid ornament scale');
     }
     return Ornament(
@@ -279,13 +285,36 @@ class BeatNode {
 class GapMark {
   final int lane, row, span;
   final Ornament symbol;
+  // Fractions of the first and last 정간. Missing values in old projects
+  // mean that the mark occupies the complete original row(s).
+  final double startOffset, endOffset;
   static const waveId = 'studio-yoseong-wave';
-  const GapMark(this.lane, this.row, this.symbol, {this.span = 1});
+  static const _epsilon = 1e-9;
+  const GapMark(this.lane, this.row, this.symbol,
+      {this.span = 1, this.startOffset = 0, this.endOffset = 1});
+
+  double get start => row + startOffset;
+  double get end => row + span - 1 + endOffset;
+  double get duration => end - start;
   bool get isWave => symbol.id == waveId;
   bool get isBreath => symbol.id == 'studio-breath';
-  GapMark copyWith({int? lane, int? row, Ornament? symbol, int? span}) =>
+
+  factory GapMark.interval(int lane, double start, double end, Ornament symbol) {
+    // Snap numerical noise at whole-row boundaries (e.g. three thirds).
+    double clean(double n) =>
+        (n - n.round()).abs() < _epsilon ? n.roundToDouble() : n;
+    final a = clean(start), b = clean(end);
+    final row = a.floor(), last = b.ceil() - 1;
+    return GapMark(lane, row, symbol, span: last - row + 1,
+        startOffset: a - row, endOffset: b - last);
+  }
+
+  GapMark copyWith({int? lane, int? row, Ornament? symbol, int? span,
+      double? startOffset, double? endOffset}) =>
       GapMark(lane ?? this.lane, row ?? this.row, symbol ?? this.symbol,
-          span: span ?? this.span);
+          span: span ?? this.span, startOffset: startOffset ?? this.startOffset,
+          endOffset: endOffset ?? this.endOffset);
+
   // Positive lanes follow musical order. Each line also has two leading lanes.
   bool fits(int rows, int columns, {int lines = 1}) =>
       lane >= 1 - 2 * lines &&
@@ -293,38 +322,61 @@ class GapMark {
       row >= 0 &&
       span >= 1 &&
       row + span <= rows &&
+      startOffset.isFinite && endOffset.isFinite &&
+      startOffset >= 0 && startOffset < 1 &&
+      endOffset > 0 && endOffset <= 1 &&
+      duration > _epsilon &&
       (span == 1 || isWave) &&
-      (!isBreath || (lane > 0 && row + 1 < rows));
+      (!isBreath || (lane > 0 && row + 1 < rows &&
+          startOffset == 0 && endOffset == 1));
+
   bool intersects(GapMark other) =>
       isBreath == other.isBreath && lane == other.lane &&
-      row < other.row + other.span &&
-      other.row < row + span;
-  Map<String, dynamic> toJson() =>
-      {'lane': lane, 'row': row, 'span': span, 'symbol': symbol.toJson()};
+      start < other.end - _epsilon &&
+      other.start < end - _epsilon;
+
+  Map<String, dynamic> toJson() => {
+    'lane': lane, 'row': row, 'span': span, 'symbol': symbol.toJson(),
+    if (startOffset != 0) 'startOffset': startOffset,
+    if (endOffset != 1) 'endOffset': endOffset,
+  };
+
   static List<GapMark> readList(Object? raw, int rows, int columns,
       {int lines = 1}) {
     if (raw == null) return [];
-    if (raw is! List || raw.length > (columns + 2 * lines) * rows)
+    // Multiple independent marks can now share a row. Retain a bounded
+    // input size and check overlap in sorted order, not per occupied row.
+    if (raw is! List || raw.length > 262144)
       throw const FormatException('invalid gap marks');
     final result = <GapMark>[];
-    final used = <(int, int, bool)>{};
     for (final item in raw) {
       if (item is! Map ||
           item['lane'] is! int ||
           item['row'] is! int ||
           item['span'] is! int ||
-          item['symbol'] is! Map)
+          item['symbol'] is! Map ||
+          (item.containsKey('startOffset') && item['startOffset'] is! num) ||
+          (item.containsKey('endOffset') && item['endOffset'] is! num))
         throw const FormatException('invalid gap mark');
       final mark = GapMark(
           item['lane'], item['row'], Ornament.fromJson(item['symbol']),
-          span: item['span']);
+          span: item['span'],
+          startOffset: (item['startOffset'] as num?)?.toDouble() ?? 0,
+          endOffset: (item['endOffset'] as num?)?.toDouble() ?? 1);
       if (!mark.fits(rows, columns, lines: lines) || mark.symbol.text.isEmpty)
         throw const FormatException('invalid gap mark location');
-      for (int row = mark.row; row < mark.row + mark.span; row++) {
-        if (!used.add((mark.lane, row, mark.isBreath)))
+      result.add(mark);
+    }
+    final groups = <(int, bool), List<GapMark>>{};
+    for (final mark in result) {
+      (groups[(mark.lane, mark.isBreath)] ??= []).add(mark);
+    }
+    for (final marks in groups.values) {
+      marks.sort((a, b) => a.start.compareTo(b.start));
+      for (var i = 1; i < marks.length; i++) {
+        if (marks[i - 1].intersects(marks[i]))
           throw const FormatException('overlapping gap marks');
       }
-      result.add(mark);
     }
     return result;
   }
@@ -402,6 +454,31 @@ class JeongganScore {
       List<GapMark>? gapMarks})
       : style = style ?? PageStyle(),
         gapMarks = gapMarks ?? [];
+
+  // A leading margin belongs to the first column in its system.
+  int gapColumn(int lane) => lane > 0
+      ? lane - 1 : ((-lane) ~/ 2) * perLine;
+  int gapRowCount(int lane) => style.countAt(gapColumn(lane), rows);
+
+  /// Resolve a point in row units to a leaf's musical time interval.
+  /// Nested horizontal leaves share the same physical band in the score,
+  /// but the margin orders them vertically by musical reading order.
+  GapMark gapSlotAt(int lane, double position, Ornament symbol, {int part = 0}) {
+    final count = gapRowCount(lane);
+    final row = position.floor().clamp(0, count - 1).toInt();
+    final offset = (position - row).clamp(0.0, 1.0).toDouble();
+    final leaves = layer(part)[row][gapColumn(lane)].timeline().toList();
+    for (var i = 0; i < leaves.length; i++) {
+      final leaf = leaves[i];
+      final start = leaf.start.numerator / leaf.start.denominator;
+      final finish = leaf.start + leaf.duration;
+      final end = finish.numerator / finish.denominator;
+      if (offset < end - GapMark._epsilon || i == leaves.length - 1) {
+        return GapMark.interval(lane, row + start, row + end, symbol);
+      }
+    }
+    throw StateError('empty subdivision');
+  }
 
   bool fitsGaps(PageStyle next) => gapMarks.every((m) => m.isBreath || (m.lane <= 0
       ? next.leading > 0
@@ -597,3 +674,4 @@ class JeongganScore {
     return score;
   }
 }
+

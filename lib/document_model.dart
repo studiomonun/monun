@@ -101,6 +101,22 @@ class ScoreFolder {
 }
 
 class ScoreDocument {
+  static const defaultNotationFont = 'TteoiJeonggan';
+  // Keep the bundled notation face available on every platform. Other
+  // choices use local fonts with the bundled font as the glyph fallback.
+  static const notationFonts = <String, String>{
+    'TteoiJeonggan': '떠이정간체 (기본)',
+    'MONUN Sans': 'MONUN Sans',
+    'AppleMyungjo': '애플 명조',
+    'Apple SD Gothic Neo': '애플 SD 산돌고딕 Neo',
+    'Malgun Gothic': '맑은 고딕',
+    'Noto Serif CJK KR': '본명조',
+    'Noto Sans CJK KR': '본고딕',
+  };
+  static String readNotationFont(Object? value) =>
+      value is String && notationFonts.containsKey(value)
+          ? value : defaultNotationFont;
+  String notationFont;
   Map<String, dynamic> sound = {};
   final String id;
   String? folderId;
@@ -116,8 +132,10 @@ class ScoreDocument {
     required this.paper,
     required this.pages,
     this.defaultParts = 1,
+    String notationFont = defaultNotationFont,
     DateTime? modified,
-  }) : modified = modified ?? DateTime.now() {
+  }) : notationFont = readNotationFont(notationFont),
+       modified = modified ?? DateTime.now() {
     if (defaultParts < 1 || defaultParts > 9)
       throw ArgumentError('invalid default parts');
     if (pages.isEmpty || pages.length > 100)
@@ -129,6 +147,7 @@ class ScoreDocument {
         'title': title,
         'paper': paper.toJson(),
         'defaultParts': defaultParts,
+        if (notationFont != defaultNotationFont) 'notationFont': notationFont,
         'sound': sound,
         'modified': modified.toIso8601String(),
         'pages': pages.map((p) => p.toJson()).toList(),
@@ -139,6 +158,7 @@ class ScoreDocument {
         title: json['title'] as String,
         paper: PaperSpec.fromJson(json['paper'] as Map),
         defaultParts: json['defaultParts'] as int? ?? 1,
+        notationFont: readNotationFont(json['notationFont']),
         modified: DateTime.parse(json['modified'] as String),
         pages: (json['pages'] as List).map(JeongganScore.fromJson).toList(),
       )..sound = Map<String, dynamic>.from(json['sound'] ?? {});
@@ -187,3 +207,4 @@ class ScoreCollection {
     return ScoreCollection(folders: folders, documents: documents);
   }
 }
+

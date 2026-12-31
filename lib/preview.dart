@@ -14,6 +14,7 @@ class PrintPreview extends StatefulWidget {
   final ScoreDocument? document;
   final bool pending;
   final Widget Function(BeatNode) glyph;
+  final Widget Function(BeatNode, int)? depthGlyph;
   const PrintPreview(
       {super.key,
       this.document,
@@ -21,6 +22,7 @@ class PrintPreview extends StatefulWidget {
       required this.paper,
       required this.initial,
       required this.glyph,
+      this.depthGlyph,
       required this.pending});
   @override
   State<PrintPreview> createState() => _PreviewState();
@@ -43,7 +45,7 @@ class _PreviewState extends State<PrintPreview> {
   }
 
   Widget beat(BeatNode n, [int depth = 0]) {
-    if (n.isLeaf) return Center(child: n.hasContent ? widget.glyph(n) : null);
+    if (n.isLeaf) return Center(child: n.hasContent ? (widget.depthGlyph?.call(n, depth) ?? widget.glyph(n)) : null);
     return Flex(
         direction: depth.isEven ? Axis.vertical : Axis.horizontal,
         children: [
@@ -85,7 +87,7 @@ class _PreviewState extends State<PrintPreview> {
                                 widget.pages,
                                 page,
                                 widget.glyph,
-                                widget.pending)),
+                                widget.pending, depthGlyph: widget.depthGlyph)),
                       TextButton.icon(
                           style: TextButton.styleFrom(
                               foregroundColor: context.studio.ink),
@@ -171,3 +173,4 @@ class _PreviewState extends State<PrintPreview> {
                 ]))));
   }
 }
+

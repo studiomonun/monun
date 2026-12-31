@@ -178,7 +178,7 @@ void main() {
     await cmd(t, LogicalKeyboardKey.keyZ);
     expect(current(t).ensemble, isFalse);
   });
-  testWidgets('Snap title to pointer, nudge, place in mm, apply to sheet',
+  testWidgets('Move title without resizing, nudge, place in mm, apply to sheet',
       (t) async {
     await open(t, makeScore());
     await design(t);
@@ -192,19 +192,30 @@ void main() {
     await tap(t, 'move-window');
     await t.tap(by('pick-caption'));
     await t.pumpAndSettle();
-    expect(t.getSize(by('area-0')).height, lessThan(old.height));
+    // Relocating a title must not shrink it; resizing is a separate action.
+    final moved = t.getSize(by('area-0'));
+    expect(moved.width, closeTo(old.width, .001));
+    expect(moved.height, closeTo(old.height, .001));
     final x = t.getCenter(by('area-0')).dx;
     await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await t.pumpAndSettle();
     expect(t.getCenter(by('area-0')).dx, greaterThan(x));
     await tap(t, 'exact-window');
     await t.enterText(by('distance-0'), '18');
+    // 26 mm is slightly outside the printable area for this 90%-height title.
+    // Preserve its height and clamp at the bottom; then test a valid mm value.
     await t.enterText(by('distance-1'), '26');
+    await tap(t, 'distance-apply');
+    final bounded = current(t).style.boxes.single;
+    expect(bounded.y + bounded.h, closeTo(1, 1e-10));
+    await tap(t, 'exact-window');
+    await t.enterText(by('distance-1'), '25');
     await tap(t, 'distance-apply');
     await tap(t, 'design-apply');
     final b = current(t).style.boxes.single;
     expect(b.x, closeTo(.1, .000001));
-    expect(b.y, closeTo(26 / (267 - 20 / PaperSpec.pointsPerMm), .000001));
+    expect(b.y, closeTo(25 / (267 - 20 / PaperSpec.pointsPerMm), .000001));
+    expect(b.h, closeTo(.90, 1e-10));
   });
   testWidgets('Exit, stay, discard to manual save and commit unsubmitted pitch',
       (t) async {

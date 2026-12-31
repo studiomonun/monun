@@ -14,7 +14,8 @@ Future<GapResult?> showGapDialog(BuildContext context,
     required GapMark initial,
     required bool editing,
     required int perLine,
-    required int maxSpan}) {
+    required int maxSpan,
+    double firstEnd = 1}) {
   var draft = initial;
   return showDialog<GapResult>(
       context: context,
@@ -26,7 +27,9 @@ Future<GapResult?> showGapDialog(BuildContext context,
             void select(Ornament symbol) => change(() {
                   draft = draft.copyWith(
                       symbol: symbol.copyWith(scale: draft.symbol.scale),
-                      span: symbol.id == GapMark.waveId ? draft.span : 1);
+                      span: symbol.id == GapMark.waveId ? draft.span : 1,
+                      endOffset: symbol.id == GapMark.waveId || draft.span == 1
+                          ? draft.endOffset : firstEnd);
                 });
             return AlertDialog(
                 scrollable: true,
@@ -132,9 +135,10 @@ Future<GapResult?> showGapDialog(BuildContext context,
                                   onPressed: draft.span <= 1
                                       ? null
                                       : () => change(() => draft =
-                                          draft.copyWith(span: draft.span - 1)),
+                                          draft.copyWith(span: draft.span - 1,
+                                              endOffset: draft.span == 2 ? firstEnd : draft.endOffset)),
                                   icon: const Icon(Icons.remove)),
-                              Text(tr('${draft.span}정간')),
+                              Text('${draft.duration.toStringAsFixed(2)} 정간'),
                               IconButton(
                                   tooltip: trMaybe('한 정간 늘리기'),
                                   onPressed: draft.span >= maxSpan
@@ -149,9 +153,9 @@ Future<GapResult?> showGapDialog(BuildContext context,
                                 child: Slider(
                                     key: const ValueKey('gap-size'),
                                     value: draft.symbol.scale,
-                                    min: .4,
-                                    max: 1.2,
-                                    divisions: 16,
+                                    min: Ornament.minScale,
+                                    max: Ornament.maxScale,
+                                    divisions: 44,
                                     onChanged: (scale) => change(() => draft =
                                         draft.copyWith(
                                             symbol: draft.symbol
@@ -179,3 +183,4 @@ Future<GapResult?> showGapDialog(BuildContext context,
                 ]);
           }));
 }
+

@@ -15,12 +15,14 @@ const waveSymbol = Ornament(
 
 class GapTools {
   final Ornament? pending;
-  final void Function(int lane, int row) choose;
+  final ValueChanged<GapMark> choose;
+  final int part;
   final ValueChanged<GapMark> place;
   final ValueChanged<int> edit;
   final void Function(int index, GapMark next) move;
   const GapTools(
       {required this.pending,
+      this.part = 0,
       required this.choose,
       required this.place,
       required this.edit,
@@ -42,24 +44,26 @@ class GapLayer extends StatefulWidget {
 class _GapLayerState extends State<GapLayer> {
   int? moving;
   GapMark? preview;
-  int? anchor;
-  int count(int lane) => lane > 0
-      ? widget.score.style.countAt(lane - 1, widget.score.rows)
-      : widget.score.rows;
+  GapMark? anchor;
+  double dragOffset = 0;
+  int count(int lane) => widget.score.gapRowCount(lane);
   Rect frame(GapMark m) {
     final box = widget.lanes[m.lane]!;
     final height = box.height / count(m.lane);
     return Rect.fromLTWH(
-        box.left, box.top + height * m.row, box.width, height * m.span);
+        box.left, box.top + height * m.start, box.width, height * m.duration);
   }
 
-  int rowAt(double y, Rect rect, int rows) =>
-      ((y - rect.top) * rows / rect.height).floor().clamp(0, rows - 1).toInt();
+  double positionAt(double y, Rect rect, int lane) =>
+      ((y - rect.top) * count(lane) / rect.height).clamp(0.0, count(lane).toDouble()).toDouble();
+  GapMark slot(int lane, double position, Ornament symbol) =>
+      widget.score.gapSlotAt(lane, position, symbol, part: widget.tools?.part ?? 0);
   @override
   void didUpdateWidget(GapLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.score != widget.score ||
         oldWidget.tools?.pending != widget.tools?.pending ||
+        oldWidget.tools?.part != widget.tools?.part ||
         widget.tools == null) {
       moving = null;
       preview = null;
@@ -85,11 +89,15 @@ class _GapLayerState extends State<GapLayer> {
     for (final lane in widget.lanes.entries) {
       if (!lane.value.contains(point)) continue;
       final rows = count(lane.key);
-      if (current.span > rows) continue;
-      final row = (rowAt(point.dy, lane.value, rows) - (anchor ?? 0))
-          .clamp(0, rows - current.span)
-          .toInt();
-      next = current.copyWith(lane: lane.key, row: row);
+      final position = positionAt(point.dy, lane.value, lane.key);
+      final target = slot(lane.key, position - dragOffset, current.symbol);
+      if (current.isWave) {
+        if (current.duration > rows) continue;
+        final start = target.start.clamp(0.0, rows - current.duration).toDouble();
+        next = GapMark.interval(lane.key, start, start + current.duration, current.symbol);
+      } else {
+        next = target;
+      }
       break;
     }
     setState(() => preview = next);
@@ -97,7 +105,8 @@ class _GapLayerState extends State<GapLayer> {
 
   Widget strip(int lane, Rect rect, GapTools actions) {
     final pending = actions.pending;
-    int at(Offset p) => rowAt(p.dy + rect.top, rect, count(lane));
+    GapMark at(Offset p) => slot(lane,
+        positionAt(p.dy + rect.top, rect, lane), pending ?? waveSymbol);
     final wave = pending?.id == GapMark.waveId;
     return Positioned.fromRect(
         rect: rect,
@@ -115,30 +124,29 @@ class _GapLayerState extends State<GapLayer> {
                   ? HitTestBehavior.translucent
                   : HitTestBehavior.opaque,
               onSecondaryTapUp: (d) =>
-                  actions.choose(lane, at(d.localPosition)),
+                  actions.choose(at(d.localPosition)),
               onLongPressStart: pending == null
-                  ? (d) => actions.choose(lane, at(d.localPosition))
+                  ? (d) => actions.choose(at(d.localPosition))
                   : null,
               onTapUp: pending == null
                   ? null
                   : (d) => actions
-                      .place(GapMark(lane, at(d.localPosition), pending)),
+                      .place(at(d.localPosition)),
               dragStartBehavior: DragStartBehavior.down,
               onVerticalDragStart: !wave
                   ? null
                   : (d) {
                       anchor = at(d.localPosition);
-                      setState(
-                          () => preview = GapMark(lane, anchor!, pending!));
+                      setState(() => preview = anchor);
                     },
               onVerticalDragUpdate: !wave
                   ? null
                   : (d) {
                       if (anchor == null) return;
                       final r = at(d.localPosition);
-                      setState(() => preview = GapMark(
-                          lane, math.min(r, anchor!), pending!,
-                          span: (r - anchor!).abs() + 1));
+                      setState(() => preview = GapMark.interval(lane,
+                          math.min(r.start, anchor!.start),
+                          math.max(r.end, anchor!.end), pending!));
                     },
               onVerticalDragCancel: wave ? reset : null,
               onVerticalDragEnd: !wave
@@ -171,11 +179,10 @@ class _GapLayerState extends State<GapLayer> {
                   dragStartBehavior: DragStartBehavior.down,
                   onPanStart: (d) => setState(() {
                         moving = index;
-                        anchor =
-                            (d.localPosition.dy / bounds.height * mark.span)
-                                .floor()
-                                .clamp(0, mark.span - 1)
-                                .toInt();
+                        dragOffset = mark.isWave
+                            ? ((d.localPosition.dy / bounds.height * mark.duration)
+                                .clamp(0.0, mark.duration)).toDouble()
+                            : 0;
                         preview = mark;
                       }),
                   onPanUpdate: dragSymbol,
@@ -183,7 +190,7 @@ class _GapLayerState extends State<GapLayer> {
                     final next = preview;
                     reset();
                     if (next != null &&
-                        (next.row != mark.row || next.lane != mark.lane))
+                        (next.start != mark.start || next.end != mark.end || next.lane != mark.lane))
                       actions.move(index, next);
                   },
                   onPanCancel: reset,
@@ -192,7 +199,7 @@ class _GapLayerState extends State<GapLayer> {
     }
     return Positioned.fromRect(
         rect: bounds,
-        child: actions == null ? IgnorePointer(child: view) : view);
+        child: actions == null || actions.pending != null ? IgnorePointer(child: view) : view);
   }
 
   @override
@@ -206,7 +213,9 @@ class _GapLayerState extends State<GapLayer> {
             for (final lane in widget.lanes.entries)
               strip(lane.key, lane.value, actions),
           for (int i = 0; i < widget.score.gapMarks.length; i++)
-            if (!widget.score.gapMarks[i].isBreath && widget.lanes.containsKey(widget.score.gapMarks[i].lane))
+            if (!widget.score.gapMarks[i].isBreath &&
+                widget.lanes.containsKey(widget.score.gapMarks[i].lane) &&
+                widget.score.gapMarks[i].end <= count(widget.score.gapMarks[i].lane))
               placed(i),
           if (preview != null && widget.lanes.containsKey(preview!.lane))
             Positioned.fromRect(
@@ -229,7 +238,7 @@ class GapGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = mark.symbol.scale;
     return Semantics(
-        label: '${mark.symbol.name}, ${mark.row + 1}행, ${mark.span}정간',
+        label: '${mark.symbol.name}, ${mark.row + 1}행, ${mark.duration.toStringAsFixed(3)}정간',
         child: ClipRect(child: LayoutBuilder(builder: (_, c) {
           if (mark.isWave) {
             return CustomPaint(
@@ -266,7 +275,7 @@ class _WavePainter extends CustomPainter {
     if (size.isEmpty) return;
     final rowHeight = size.height / span;
     final w = math.min(size.width, rowHeight * .6);
-    final amplitude = w * .245 * scale;
+    final amplitude = math.min(w * .245 * scale, size.width * .44);
     final top = rowHeight * .05;
     final steps = span * 4;
     final step = (size.height - top * 2) / steps;
@@ -292,3 +301,4 @@ class _WavePainter extends CustomPainter {
       oldDelegate.span != span ||
       oldDelegate.color != color;
 }
+

@@ -1,0 +1,42 @@
+name: MONUN Beta 2.5 editor QA
+on:
+  push:
+    branches:
+      - qa/beta25-margin-resize
+permissions:
+  contents: read
+concurrency:
+  group: monun-beta25-editor-qa
+  cancel-in-progress: false
+env:
+  FLUTTER_VERSION: 3.50.4
+  FLUTTER_SHA: fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+jobs:
+  macos-tests:
+    name: macOS Flutter analysis and tests
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install verified Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_SHA"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Resolve locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter config --no-analytics
+          flutter --version
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Full Flutter test suite
+        run: flutter test

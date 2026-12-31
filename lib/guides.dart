@@ -14,8 +14,19 @@ class Placement {
 Placement alignFrame(JeongganScore score, int index, Rect raw, Size page,
     {bool resize = false,
     bool snap = true,
+    bool collectGuides = true,
     bool fromLeft = false,
     bool fromTop = false}) {
+  // A free drag can explicitly skip alignment candidates. With snapping off
+  // but guides enabled, preserve the original non-magnetic guide behavior.
+  if (!snap && !collectGuides) {
+    final min = index < 0 ? .20 : .01;
+    final w = raw.width.clamp(min, 1.0).toDouble();
+    final h = raw.height.clamp(min, 1.0).toDouble();
+    return Placement(Rect.fromLTWH(
+        raw.left.clamp(0.0, 1 - w).toDouble(),
+        raw.top.clamp(0.0, 1 - h).toDouble(), w, h), null, null);
+  }
   final s = score.style;
   final xs = <double>[0, .5, 1, .25, .75], ys = <double>[0, .5, 1, .25, .75];
   for (var i = 0; i < s.boxes.length; i++) {
@@ -170,3 +181,4 @@ Rect textBounds(CaptionBox b, Size page, {bool shrinkOnly = false}) {
       width: width,
       height: height);
 }
+
