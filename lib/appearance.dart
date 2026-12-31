@@ -50,7 +50,7 @@ class AppearanceStore {
   }
 }
 
-const studioVersion = 'v0.11.1-beta.2.5';
+const studioVersion = 'v0.11.1-beta.3.0';
 const notationFallback = [
   'Apple SD Gothic Neo',
   'Apple Symbols',

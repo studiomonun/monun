@@ -1,20 +1,20 @@
-# 모눈 v0.11.1-beta.2
+# 모눈 v0.11.1-beta.3.0
 
-**macOS · Windows용 Flutter 소스** | 2026-12-25 | 소스 프리릴리스
+**macOS · Windows용 Flutter 소스** | 2026-12-31 | 프리릴리스
 
 ## 모눈 설치 파일 다운로드 / Download MONUN
 
-**Beta 2 테스트 버전.** 아래에서 내 컴퓨터에 맞는 파일 하나를 내려받으세요. 일반 설치에 터미널, Flutter, Xcode는 필요 없어요.
+**Beta 3.0 테스트 버전.** 아래에서 내 컴퓨터에 맞는 파일 하나를 내려받으세요. 일반 설치에 터미널, Flutter, Xcode는 필요 없어요.
 
 | 내 컴퓨터 | 바로 다운로드 |
 | --- | --- |
-| **Mac · Apple Silicon** (Apple M 시리즈 칩) | [Apple Silicon용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.2/MONUN-v0.11.1-beta.2-macOS-Apple-Silicon.dmg) |
-| **Mac · Intel** (Intel 프로세서) | [Intel용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.2/MONUN-v0.11.1-beta.2-macOS-Intel.dmg) |
-| **Windows · x64** | [Windows 설치 프로그램 다운로드 (.exe)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.2/MONUN-v0.11.1-beta.2-Windows-x64-Setup.exe) |
+| **Mac · Apple Silicon** (Apple M 시리즈 칩) | [Apple Silicon용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0/MONUN-v0.11.1-beta.3.0-macOS-Apple-Silicon.dmg) |
+| **Mac · Intel** (Intel 프로세서) | [Intel용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0/MONUN-v0.11.1-beta.3.0-macOS-Intel.dmg) |
+| **Windows · x64** | [Windows 설치 프로그램 다운로드 (.exe)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0/MONUN-v0.11.1-beta.3.0-Windows-x64-Setup.exe) |
 
 - **Mac 종류를 모르겠다면:** 왼쪽 상단 ** → 이 Mac에 관하여**에서 확인하세요. **칩: Apple M…**이면 Apple Silicon, **프로세서: Intel…**이면 Intel용입니다.
 - **설치:** Mac은 `.dmg`를 열고 **MONUN**을 **응용 프로그램** 폴더로 드래그하세요. Windows는 `.exe`를 열어 설치 마법사를 따라가세요.
-- [Beta 2 릴리스 및 체크섬](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.2)에서 **Assets**를 펼치면 전체 파일을 볼 수 있어요. `.sha256`은 검증용이고, **Source code**는 개발용입니다. 이 베타는 개발자 서명·공증이 적용되지 않았습니다. 출처와 무결성을 확인하기 전에는 실행하지 마세요.
+- [Beta 3.0 릴리스 및 체크섬](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.0)에서 **Assets**를 펼치면 전체 파일을 볼 수 있어요. `.sha256`은 검증용이고, **Source code**는 개발용입니다. 이 베타는 개발자 서명·공증이 적용되지 않았습니다. 출처와 무결성을 확인하기 전에는 실행하지 마세요.
 
 ## 공개 배포 및 라이선스
 
@@ -22,7 +22,7 @@
 
 오류 제보는 GitHub Issues를 이용하거나 빌드 시 `--dart-define=MONUN_SUPPORT=공개용메일주소`를 지정하세요. 기본 메일 수신 주소는 비워 두었습니다.
 
-[릴리스 노트](RELEASE_NOTES.md) · [검수 기록](BETA.md)
+[Beta 3.0 릴리스 노트](RELEASE_BETA_3_0.md) · [이전 Beta 2 검수 기록](BETA.md)
 
 ## 이번 버전에서 확인할 사항
 

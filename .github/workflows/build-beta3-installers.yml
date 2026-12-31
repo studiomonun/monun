@@ -1,0 +1,237 @@
+name: Build MONUN Beta 3.0 installers
+run-name: Build v0.11.1-beta.3.0 installers
+on:
+  push:
+    branches:
+      - release/beta-3.0
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: monun-beta3-installers
+  cancel-in-progress: false
+env:
+  TAG: v0.11.1-beta.3.0
+  SOURCE_SHA: ${{ github.sha }}
+  FLUTTER_SHA: fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+  FLUTTER_VERSION: 3.50.4
+jobs:
+  macos:
+    if: github.repository == 'studiomonun/monun' && github.ref == 'refs/heads/release/beta-3.0'
+    name: macOS ${{ matrix.arch }} DMG
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            filename: MONUN-v0.11.1-beta.3.0-macOS-Apple-Silicon.dmg
+          - os: macos-15-intel
+            arch: x86_64
+            filename: MONUN-v0.11.1-beta.3.0-macOS-Intel.dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Install verified Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_SHA"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Resolve dependencies and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter config --no-analytics
+          flutter --version
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Build and package
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          FILENAME: ${{ matrix.filename }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$ARCH"
+          flutter build macos --release
+          app="build/macos/Build/Products/Release/MONUN.app"
+          test -d "$app"
+          file "$app/Contents/MacOS/MONUN"
+          lipo -verify_arch "$ARCH" "$app/Contents/MacOS/MONUN"
+          codesign --verify --deep --strict "$app"
+          mkdir -p "$RUNNER_TEMP/monun-dmg" dist
+          ditto "$app" "$RUNNER_TEMP/monun-dmg/MONUN.app"
+          ln -s /Applications "$RUNNER_TEMP/monun-dmg/Applications"
+          cp THIRD_PARTY_NOTICES.md "$RUNNER_TEMP/monun-dmg/"
+          hdiutil create -volname "MONUN Beta 3.0" -srcfolder "$RUNNER_TEMP/monun-dmg" -format UDZO -ov "dist/$FILENAME"
+          hdiutil verify "dist/$FILENAME"
+          (cd dist && shasum -a 256 "$FILENAME" > "$FILENAME.sha256")
+      - name: Upload verified DMG and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: monun-beta3-macos-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  windows:
+    if: github.repository == 'studiomonun/monun' && github.ref == 'refs/heads/release/beta-3.0'
+    name: Windows x64 installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Install verified Flutter SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -ne $env:SOURCE_SHA) { throw 'Unexpected source commit' }
+          git clone --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter.git "$env:RUNNER_TEMP/flutter"
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter clone failed' }
+          if ((git -C "$env:RUNNER_TEMP/flutter" rev-parse HEAD) -ne $env:FLUTTER_SHA) { throw 'Unexpected Flutter SDK commit' }
+          "$env:RUNNER_TEMP/flutter/bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Resolve dependencies and test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          flutter config --no-analytics
+          flutter --version
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency resolution failed' }
+          git diff --exit-code -- pubspec.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock changed' }
+          flutter analyze --no-fatal-infos
+          if ($LASTEXITCODE -ne 0) { throw 'Analysis failed' }
+          flutter test
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+      - name: Build and package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          flutter build windows --release
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
+          $release = Get-Item 'build/windows/x64/runner/Release'
+          if (!(Test-Path "$release/MONUN.exe") -or !(Test-Path "$release/flutter_windows.dll") -or !(Test-Path "$release/data/flutter_assets")) { throw 'Incomplete application bundle' }
+          # Include app-local x64 Microsoft Visual C++ runtime files from the runner redist directory.
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$crt) { throw 'Microsoft Visual C++ redistributable directory not found' }
+          Copy-Item "$($crt.FullName)/*.dll" $release.FullName -Force
+          Copy-Item THIRD_PARTY_NOTICES.md $release.FullName
+          $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+          if (!(Test-Path $iscc)) { $iscc = (Get-Command ISCC.exe -ErrorAction Stop).Source }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $out = (Resolve-Path dist).Path
+          $src = $release.FullName
+          @"
+          [Setup]
+          AppId=STUDIO.MONUN.BETA
+          AppName=MONUN
+          AppVersion=0.11.1-beta.3.0
+          AppPublisher=STUDIO MONUN
+          DefaultDirName={localappdata}\Programs\MONUN
+          DefaultGroupName=MONUN
+          PrivilegesRequired=lowest
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          OutputDir=$out
+          OutputBaseFilename=MONUN-v0.11.1-beta.3.0-Windows-x64-Setup
+          Compression=lzma2
+          SolidCompression=yes
+          WizardStyle=modern
+          UninstallDisplayIcon={app}\MONUN.exe
+
+          [Files]
+          Source: "$src\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\MONUN"; Filename: "{app}\MONUN.exe"
+          Name: "{group}\Uninstall MONUN"; Filename: "{uninstallexe}"
+          "@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP monun.iss)
+          & $iscc (Join-Path $env:RUNNER_TEMP monun.iss)
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+          $file = Get-Item 'dist/MONUN-v0.11.1-beta.3.0-Windows-x64-Setup.exe'
+          # Smoke-test silent installation and confirm its installed executable and engine.
+          $testDir = Join-Path $env:RUNNER_TEMP 'monun-install-test'
+          $proc = Start-Process $file.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=""$testDir""" -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or !(Test-Path "$testDir/MONUN.exe") -or !(Test-Path "$testDir/flutter_windows.dll")) { throw 'Installer smoke test failed' }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($file.Name)" | Set-Content -Encoding ascii "$($file.FullName).sha256"
+      - name: Upload verified Windows setup and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: monun-beta3-windows
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Verify all installers and publish Beta 3.0
+    needs: [macos, windows]
+    if: github.repository == 'studiomonun/monun' && github.ref == 'refs/heads/release/beta-3.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Retrieve only this run's verified installers
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: monun-beta3-*
+          path: dist/
+          merge-multiple: true
+      - name: Check all six files and refuse an existing release or tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 6
+          cd dist
+          for f in "MONUN-$TAG-macOS-Apple-Silicon.dmg" "MONUN-$TAG-macOS-Intel.dmg" "MONUN-$TAG-Windows-x64-Setup.exe"; do
+            test -s "$f"
+            test -s "$f.sha256"
+            sha256sum -c "$f.sha256"
+          done
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[] | .ref')
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "'$TAG'") | .id')
+          test -z "$tags"
+          test -z "$releases"
+      - name: Create draft, verify the uploaded files, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "MONUN Beta 3.0" --notes-file RELEASE_BETA_3_0.md --draft --prerelease
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish --jq '.isDraft and .isPrerelease and (.targetCommitish == "'$SOURCE_SHA'")')" = true
+          mkdir -p "$RUNNER_TEMP/release-check"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'MONUN-*' --dir "$RUNNER_TEMP/release-check"
+          test "$(find "$RUNNER_TEMP/release-check" -maxdepth 1 -type f | wc -l)" -eq 6
+          for f in dist/*; do
+            cmp "$f" "$RUNNER_TEMP/release-check/$(basename "$f")"
+          done
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets --jq '(.isDraft == false) and .isPrerelease and ((.assets | length) == 6)')" = true
