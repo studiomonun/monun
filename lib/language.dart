@@ -76,6 +76,12 @@ const translations = <String, List<String>>{
   "다크": ["Dark", "ダーク", "深色", "Sombre"],
   "소목": ["Somok", "蘇木", "苏木", "Somok"],
   "미색과 브라운": ["Ivory and brown", "アイボリーと茶色", "象牙白与棕色", "Ivoire et brun"],
+  "따뜻한 미색 지면과 차분한 갈색의 전통미": [
+    "Warm ivory and muted brown, inspired by tradition",
+    "温かな生成りと落ち着いた茶色が織りなす伝統美",
+    "温润的米白与沉静的棕色，呈现传统之美",
+    "Ivoire chaleureux et brun doux, au charme traditionnel"
+  ],
   "시스템 설정": ["System", "システム設定", "跟随系统", "Système"],
   "기기의 라이트·다크 모드에 맞춥니다.": [
     "Match the system light or dark theme.",
