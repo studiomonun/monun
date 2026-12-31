@@ -330,7 +330,7 @@ class _Player extends State<Player> {
                       for (int i = 0;
                           i < widget.pages[widget.page].partCount;
                           i++)
-                        i: '${i + 1} · ${widget.pages[widget.page].voices[i]}'
+                        i: '${i + 1} · ${widget.pages[widget.page].voiceName(i)}'
                     }, solo ?? -1, (v) {
                       solo = v < 0 ? null : v;
                       if (solo != null)

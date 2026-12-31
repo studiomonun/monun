@@ -1,4 +1,5 @@
 import 'language.dart';
+import 'updates.dart';
 import 'desktop_keys.dart';
 import 'export.dart';
 import 'ensemble.dart';
@@ -19,7 +20,8 @@ import 'score_model.dart';
 
 class DocumentsScreen extends StatefulWidget {
   final CollectionStore store;
-  const DocumentsScreen({super.key, required this.store});
+  final bool checkForUpdates;
+  const DocumentsScreen({super.key, required this.store, this.checkForUpdates = false});
   @override
   State<DocumentsScreen> createState() => _DocumentsScreenState();
 }
@@ -88,9 +90,32 @@ class _DocumentsScreenState extends State<DocumentsScreen>
   String? loadError, saveError;
   bool busy = false;
   bool listMode = false;
+  bool checkingUpdates = false;
+  UpdateService? updates;
+  Future<void> checkUpdates({bool manual = false}) async {
+    if (checkingUpdates || !mounted) return;
+    checkingUpdates = true;
+    final service = updates ??= UpdateService();
+    try {
+      final candidate = await service.check();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true || busy) return;
+      if (candidate != null) {
+        await showUpdate(context, candidate, service);
+      } else if (manual) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('설치할 수 있는 새 버전이 없습니다.'))));
+      }
+    } catch (_) {
+      if (mounted && manual) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('업데이트를 확인하지 못했습니다.'))));
+    } finally {
+      checkingUpdates = false;
+      service.close();
+      if (identical(updates, service)) updates = null;
+    }
+  }
   String search = '';
   @override
   void dispose() {
+    updates?.close();
     language.removeListener(refreshLanguage);
     super.dispose();
   }
@@ -104,6 +129,9 @@ class _DocumentsScreenState extends State<DocumentsScreen>
     super.initState();
     language.addListener(refreshLanguage);
     _load();
+    if (widget.checkForUpdates) WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkUpdates();
+    });
   }
 
   Future<void> _load() async {
@@ -544,6 +572,11 @@ class _DocumentsScreenState extends State<DocumentsScreen>
               tooltip: tr('모눈 원본 열기'),
               onPressed: busy ? null : _import,
               icon: const Icon(Icons.file_open_outlined)),
+          if (widget.checkForUpdates) IconButton(
+            tooltip: tr('업데이트 확인'),
+            onPressed: busy ? null : () => checkUpdates(manual: true),
+            icon: const Icon(Icons.system_update_alt),
+          ),
           const HelpButton(),
           if (MediaQuery.sizeOf(context).width >= 440) const LanguageButton(),
           AppearanceButton(withLabel: !compact),
@@ -748,9 +781,11 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
   bool get pageHelp => true;
   final history = Changes();
   List<String> voices = [];
+  List<String?> voiceNames = [];
   String lastTitle = tr('새 정간보');
   VoidCallback snapshot() {
     final previousVoices = List<String>.of(voices);
+    final previousNames = List<String?>.of(voiceNames);
     final prev = (
       lastTitle,
       kind,
@@ -764,6 +799,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
     );
     return () {
       voices = previousVoices;
+      voiceNames = previousNames;
       lastTitle = prev.$1;
       kind = prev.$2;
       landscape = prev.$3;
@@ -857,7 +893,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
     final pages = List.generate(initialPages, (_) {
       final score = JeongganScore.empty(
           title: name, rows: rows, columns: cols, layout: layout.clone());
-      score.arrangeVoices(voices, parts: primary);
+      score.arrangeVoices(voices, parts: primary, displayNames: voiceNames);
       if (primary > 1) {
         for (final row in score.cells) {
           for (final node in row) {
@@ -888,7 +924,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
       rows: rows,
       columns: cols,
       layout: layout.clone(),
-    )..arrangeVoices(voices, parts: primary);
+    )..arrangeVoices(voices, parts: primary, displayNames: voiceNames);
     if (primary > 1) {
       for (final row in score.cells) {
         for (final node in row) {
@@ -948,20 +984,21 @@ class _NewDocumentScreenState extends State<NewDocumentScreen>
                 OutlinedButton.icon(
                     key: const ValueKey('new-ensemble'),
                     onPressed: () async {
-                      final next = await chooseEnsemble(context, voices);
+                      final next = await chooseEnsemble(context, voices, oldNames: voiceNames);
                       if (next != null && mounted)
                         change(() {
-                          if (voices.isEmpty && next.isNotEmpty) {
-                            cols = next.length > 3 ? 1 : 2;
+                          if (voices.isEmpty && next.voices.isNotEmpty) {
+                            cols = next.voices.length > 3 ? 1 : 2;
                             meterRevision++;
                           }
-                          voices = next;
+                          voices = next.voices;
+                          voiceNames = next.names;
                         });
                     },
                     icon: const Icon(Icons.library_music_outlined),
                     label: Text(tr(voices.isEmpty
                         ? '악보 형식 · 독주보 / 총보'
-                        : '총보 · ${voices.map(tr).join(" · ")}'))),
+                        : '총보 · ${List.generate(voices.length, (i) => voiceNames[i] ?? tr(voices[i])).join(" · ")}'))),
                 const SizedBox(height: 12),
                 Text(tr('용지'), style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),

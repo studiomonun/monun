@@ -419,12 +419,18 @@ const voiceLabels = {
 class JeongganScore {
   // Parts share page geometry and time, but never share note objects.
   List<String> voices = [];
+  // Display text is separate from playback IDs. Null uses the original name.
+  List<String?> voiceNames = [];
+  String voiceName(int part) => voiceNames.length > part
+      ? voiceNames[part] ?? voices[part] : voices[part];
   List<PartGrid> extra = [];
   int get partCount => 1 + extra.length;
   bool get ensemble => extra.isNotEmpty;
   PartGrid layer(int part) => part == 0 ? cells : extra[part - 1];
   Iterable<PartGrid> get layers => [cells, ...extra];
-  void arrangeVoices(List<String> names, {int parts = 1}) {
+  void arrangeVoices(List<String> names, {int parts = 1, List<String?>? displayNames}) {
+    if (displayNames != null && displayNames.length != names.length)
+      throw const FormatException('invalid display names');
     if (names.length == 1 ||
         names.length > 6 ||
         names.any((e) => !voiceLabels.containsKey(e)))
@@ -440,6 +446,10 @@ class JeongganScore {
               })));
     }
     if (n < extra.length) extra.removeRange(n, extra.length);
+    voiceNames = List<String?>.generate(names.length, (i) =>
+        displayNames != null ? displayNames[i] :
+          (i < voices.length && voices[i] == names[i] && i < voiceNames.length
+              ? voiceNames[i] : null));
     voices = List.of(names);
   }
 
@@ -609,6 +619,7 @@ class JeongganScore {
               total, (c) => r < rows && c < columns ? cells[r][c] : blank())),
     );
     result.voices = List.of(voices);
+    result.voiceNames = List.of(voiceNames);
     result.extra = [
       for (final grid in extra)
         List.generate(
@@ -621,6 +632,8 @@ class JeongganScore {
 
   Map<String, dynamic> toJson() => {
         if (ensemble) 'voices': List.of(voices),
+        if (ensemble && voiceNames.any((name) => name != null))
+          'voiceNames': List.of(voiceNames),
         if (ensemble)
           'parts': [
             for (final grid in extra)
@@ -691,6 +704,12 @@ class JeongganScore {
           voices.any((v) => !voiceLabels.containsKey(v)))
         throw const FormatException('invalid parts');
       score.voices = voices;
+      final labels = json['voiceNames'];
+      if (labels != null && (labels is! List || labels.length != voices.length ||
+          labels.any((name) => name != null && name is! String)))
+        throw const FormatException('invalid display names');
+      score.voiceNames = labels == null ? List<String?>.filled(voices.length, null)
+          : List<String?>.from(labels as List);
       for (final grid in extra) {
         if (grid is! List || grid.length != r)
           throw const FormatException('invalid rows');

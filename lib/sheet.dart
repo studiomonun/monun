@@ -265,7 +265,9 @@ class ScoreSheet extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 1),
                           child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(score.voices[k],
+                              child: Text(score.voiceName(k).characters.join('\n'),
+                                  key: ValueKey('ensemble-name-$lineIndex-$c-$k'),
+                                  textAlign: TextAlign.center,
                                   style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -500,7 +502,7 @@ class ScoreSheet extends StatelessWidget {
                                                             horizontal:
                                                                 (grid - ruleX) *
                                                                     .12,
-                                                            vertical: h * .055),
+                                                            vertical: s.songBox!.startAtQuarter ? 0 : h * .055),
                                                     child: CaptionView(
                                                         s.songBox!)))))),
                               Positioned.fill(

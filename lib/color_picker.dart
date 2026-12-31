@@ -17,6 +17,7 @@ class _ColorDialog extends StatefulWidget {
 }
 
 class _ColorDialogState extends State<_ColorDialog> {
+  bool rgbMode = true;
   late HSVColor hsv = HSVColor.fromColor(Color(opaqueRgb(widget.initial)));
   late final hex = TextEditingController(text: hexRgb(widget.initial));
   bool get valid => RegExp(r'^#?[0-9a-fA-F]{6}$').hasMatch(hex.text.trim());
@@ -53,9 +54,9 @@ class _ColorDialogState extends State<_ColorDialog> {
     final insets = MediaQuery.viewInsetsOf(context);
     final width = math.min(358.0,
         math.max(1.0, viewport.width - insets.horizontal - 48));
-    final height = math.min(458.0,
+    final height = math.min(620.0,
         math.max(1.0, viewport.height - insets.vertical - 48));
-    final size = math.min(210.0, math.max(1.0, width - 48));
+    final size = math.min(165.0, math.max(1.0, width - 48));
     return Dialog(
       key: const ValueKey('custom-color-dialog'),
       insetPadding: const EdgeInsets.all(24),
@@ -80,15 +81,42 @@ class _ColorDialogState extends State<_ColorDialog> {
                   onPanUpdate: (d) => point(d.localPosition, size),
                   child: CustomPaint(painter: _DiskPainter(hsv)),
                 ))),
-              Row(children: [
-                Text(tr('밝기')),
-                Expanded(child: Slider(
-                  key: const ValueKey('color-brightness'),
-                  value: hsv.value,
-                  onChanged: (v) => update(hsv.withValue(v)),
-                )),
-                Text('${(100 * hsv.value).round()}%'),
-              ]),
+              Center(child: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: true, label: Text('RGB')),
+                  ButtonSegment(value: false, label: Text('HSV')),
+                ],
+                selected: {rgbMode},
+                onSelectionChanged: (v) => setState(() => rgbMode = v.first),
+              )),
+              for (int i = 0; i < 3; i++)
+                Row(children: [
+                  SizedBox(width: 48, child: Text(rgbMode
+                      ? ['R', 'G', 'B'][i] : tr(['색상', '채도', '밝기'][i]))),
+                  Expanded(child: Slider(
+                    key: ValueKey(rgbMode ? 'color-rgb-$i' : ['color-hue', 'color-saturation', 'color-brightness'][i]),
+                    max: rgbMode ? 255 : i == 0 ? 360 : 100,
+                    value: rgbMode
+                        ? ((hsv.toColor().toARGB32() >> (16 - 8 * i)) & 255).toDouble()
+                        : [hsv.hue, hsv.saturation * 100, hsv.value * 100][i],
+                    onChanged: (v) {
+                      if (rgbMode) {
+                        final shift = 16 - 8 * i;
+                        final argb = (hsv.toColor().toARGB32() & ~(255 << shift))
+                            | (v.round() << shift);
+                        update(HSVColor.fromColor(Color(argb)));
+                      } else {
+                        update(i == 0 ? hsv.withHue(v == 360 ? 0 : v)
+                            : i == 1 ? hsv.withSaturation(v / 100)
+                            : hsv.withValue(v / 100));
+                      }
+                    },
+                  )),
+                  SizedBox(width: 42, child: Text(rgbMode
+                      ? '${(hsv.toColor().toARGB32() >> (16 - 8 * i)) & 255}'
+                      : i == 0 ? '${hsv.hue.round()}°'
+                      : '${(100 * (i == 1 ? hsv.saturation : hsv.value)).round()}%')),
+                ]),
               Row(children: [
                 Container(width: 32, height: 32,
                   decoration: BoxDecoration(color: hsv.toColor(),

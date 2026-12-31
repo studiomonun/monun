@@ -291,7 +291,7 @@ class _ExportState extends State<ExportWindow> {
                     DropdownMenuItem(
                         value: i,
                         child: Text(
-                            '${i + 1} · ${tr(voiceLabels[voices[i]] ?? voices[i])}'))
+                            '${i + 1} · ${widget.pages[widget.current].voiceName(i)}'))
                 ],
                 onChanged: busy
                     ? null

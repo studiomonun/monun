@@ -551,6 +551,7 @@ class _Designer extends State<SheetDesigner> with Commands<SheetDesigner> {
     final slot = s.boxes.where((b) => b.role == role).length;
     final b = s.newCaption('')
       ..role = role
+      ..startAtQuarter = role == '대곡명란' || role == '악곡명란'
       ..bold = outer || inner || role == '장 표시란'
       ..spacing = 2;
     if (outer || inner) {

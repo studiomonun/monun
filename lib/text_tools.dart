@@ -132,8 +132,10 @@ class _Lettering extends CustomPainter {
     final co = math.cos(a), si = math.sin(a);
     final rw = co.abs() * width + (co * k - si).abs() * height;
     final rh = si.abs() * width + (si * k + co).abs() * height;
-    final scale =
-        math.min(1.0, math.min(size.width / (rw + 2), size.height / (rh + 2)));
+    final quarter = b.vertical && b.startAtQuarter;
+    final availableHeight = size.height * (quarter ? .75 : 1);
+    final scale = math.min(1.0, math.min(size.width / (rw + 2),
+        availableHeight / (rh + 2)));
     c.save();
     final ratio = b.align / 2;
     c.translate(
@@ -141,7 +143,8 @@ class _Lettering extends CustomPainter {
             ? size.width / 2
             : rw * scale / 2 + (size.width - rw * scale) * ratio,
         b.vertical
-            ? rh * scale / 2 + (size.height - rh * scale) * ratio
+            ? rh * scale / 2 + (quarter ? size.height * .25 :
+                (size.height - rh * scale) * ratio)
             : size.height / 2);
     c.scale(scale);
     c.rotate(a);
@@ -241,6 +244,7 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
         ..transparentBlackHighlight = prev.transparentBlackHighlight
         ..weight = prev.weight
         ..align = prev.align
+        ..startAtQuarter = prev.startAtQuarter
         ..family = prev.family
         ..italic = prev.italic
         ..underline = prev.underline
@@ -577,10 +581,14 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
                   value: i,
                   label: Text(tr((b.vertical
                       ? ['위', '가운데', '아래']
-                      : ['왼쪽', '가운데', '오른쪽'])[i])))
+                      : ['왼쪽', '가운데', '오른쪽'])[i]))),
+            if (b.vertical) const ButtonSegment(value: 3, label: Text('25%'))
           ],
-          selected: {b.align},
-          onSelectionChanged: (v) => change(() => b.align = v.first)),
+          selected: {b.vertical && b.startAtQuarter ? 3 : b.align},
+          onSelectionChanged: (v) => change(() {
+            b.startAtQuarter = v.first == 3;
+            if (!b.startAtQuarter) b.align = v.first;
+          })),
       const SizedBox(height: 16),
       palette(false),
       palette(true),

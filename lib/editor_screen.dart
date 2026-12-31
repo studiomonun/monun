@@ -336,9 +336,9 @@ class _EditorScreenState extends State<EditorScreen>
 
   Future<void> configureParts() async {
     if (!acceptInput()) return;
-    final next = await chooseEnsemble(context, score.voices);
+    final next = await chooseEnsemble(context, score.voices, oldNames: score.voiceNames);
     if (next == null || !mounted) return;
-    final keep = next.isEmpty ? 1 : next.length;
+    final keep = next.voices.isEmpty ? 1 : next.voices.length;
     if (document.pages.any((p) => p.layers
             .skip(keep)
             .any((grid) => grid.any((row) => row.any((n) => n.hasContent)))) &&
@@ -348,7 +348,7 @@ class _EditorScreenState extends State<EditorScreen>
     setState(() {
       _remember(full: true);
       for (final s in document.pages) {
-        s.arrangeVoices(next, parts: document.defaultParts);
+        s.arrangeVoices(next.voices, parts: document.defaultParts, displayNames: next.names);
       }
       _restoreScore(score);
     });
@@ -378,7 +378,7 @@ class _EditorScreenState extends State<EditorScreen>
                       padding: const EdgeInsets.only(left: 5),
                       child: ChoiceChip(
                           key: ValueKey('part-$i'),
-                          label: Text('${i + 1} · ${tr(score.voices[i])}'),
+                          label: Text('${i + 1} · ${score.voiceName(i)}'),
                           showCheckmark: false,
                           selected: i == part,
                           onSelected: (_) => pickPart(i)))
@@ -556,7 +556,7 @@ class _EditorScreenState extends State<EditorScreen>
       columns: score.perLine,
       layout: score.style.clone()..boxes.clear(),
     );
-    newPage.arrangeVoices(score.voices, parts: document.defaultParts);
+    newPage.arrangeVoices(score.voices, parts: document.defaultParts, displayNames: List.generate(score.voices.length, (i) => i < score.voiceNames.length ? score.voiceNames[i] : null));
     if (document.defaultParts > 1) {
       for (final row in newPage.cells) {
         for (final node in row) {

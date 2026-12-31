@@ -43,6 +43,7 @@ Future<void> main() async {
   await updateWindow(initial);
   runApp(JeongganboApp(
       askLanguage: !await loadLanguage(),
+      checkForUpdates: true,
       initialLook: initial,
       saveLook: (look) async {
         await Future.wait([preferences.write(look), updateWindow(look)]);
@@ -53,11 +54,13 @@ class JeongganboApp extends StatefulWidget {
   final CollectionStore? store;
   final StudioLook initialLook;
   final bool askLanguage;
+  final bool checkForUpdates;
   final Future<void> Function(StudioLook)? saveLook;
   const JeongganboApp(
       {super.key,
       this.store,
       this.askLanguage = false,
+      this.checkForUpdates = false,
       this.initialLook = StudioLook.somok,
       this.saveLook});
   @override
@@ -108,7 +111,7 @@ class _StudioState extends State<JeongganboApp> {
           themeAnimationDuration: Duration.zero,
           home: ask
               ? LanguageStart(() => setState(() => ask = false))
-              : DocumentsScreen(store: store),
+              : DocumentsScreen(store: store, checkForUpdates: widget.checkForUpdates),
         ));
   }
 }

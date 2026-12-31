@@ -4,6 +4,19 @@ import 'storage_root.dart';
 
 const languages = ['한국어', 'English', '日本語', '简体中文', 'Français'];
 const translations = <String, List<String>>{
+  "표시 악기명": ["Display instrument name", "表示用楽器名", "显示乐器名称", "Nom affiché de l’instrument"],
+  "업데이트 확인": ["Check for updates", "更新の確認", "检查更新", "Rechercher des mises à jour"],
+  "설치할 수 있는 새 버전이 없습니다.": ["No compatible update available.", "利用可能な更新はありません。", "没有可用的兼容更新。", "Aucune mise à jour compatible."],
+  "업데이트를 확인하지 못했습니다.": ["Could not check for updates.", "更新を確認できませんでした。", "无法检查更新。", "Impossible de rechercher les mises à jour."],
+  "새 버전이 있습니다.": ["A new version is available.", "新しいバージョンがあります。", "有新版本可用。", "Une nouvelle version est disponible."],
+  "악보를 저장하고 앱을 닫은 뒤 설치하세요. 자동 설치하지 않습니다.": ["Save your scores and close MONUN before installing. Installation is not automatic.", "楽譜を保存し、MONUNを終了してからインストールしてください。自動インストールはしません。", "请先保存乐谱并关闭 MONUN，再进行安装。不会自动安装。", "Enregistrez vos partitions et fermez MONUN avant l’installation. Aucune installation automatique."],
+  "SHA-256 검증 완료": ["SHA-256 verified", "SHA-256検証済み", "SHA-256 已验证", "SHA-256 vérifié"],
+  "업데이트 파일을 다운로드하거나 열지 못했습니다. 체크섬을 확인하세요.": ["Could not download or open the update. Check the checksum.", "更新ファイルを取得または開けません。チェックサムを確認してください。", "无法下载或打开更新。请检查校验和。", "Impossible de télécharger ou d’ouvrir la mise à jour. Vérifiez la somme de contrôle."],
+  "나중에": ["Later", "後で", "稍后", "Plus tard"],
+  "다운로드": ["Download", "ダウンロード", "下载", "Télécharger"],
+  "설치 파일 열기": ["Open installer", "インストーラーを開く", "打开安装程序", "Ouvrir le programme d’installation"],
+  "색상": ["Hue", "色相", "色相", "Teinte"],
+  "채도": ["Saturation", "彩度", "饱和度", "Saturation"],
   "내 문서": ["My scores", "マイ楽譜", "我的乐谱", "Mes partitions"],
   "새 폴더": ["New folder", "新規フォルダ", "新建文件夹", "Nouveau dossier"],
   "새 악보": ["New score", "新規楽譜", "新建乐谱", "Nouvelle partition"],

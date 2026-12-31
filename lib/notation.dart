@@ -93,6 +93,8 @@ class CaptionBox {
   String get label => role.isEmpty ? text : '$role · $text';
   double x, y, w, h, size;
   bool vertical, bold, frame;
+  // Optional to preserve the layout of documents saved before Beta 3.1.
+  bool startAtQuarter = false;
   int ink = 0xff181818, highlight = 0, align = 1;
   String family = '';
   bool transparentBlackHighlight = false;
@@ -123,6 +125,7 @@ class CaptionBox {
           'transparentBlackHighlight': true,
         if (weight != 0) 'weight': weight,
         'align': align,
+        if (startAtQuarter) 'startAtQuarter': true,
         'family': family,
         'italic': italic,
         'underline': underline,
@@ -154,6 +157,7 @@ class CaptionBox {
           (m['highlight'] as int? ?? 0) == 0
       ..weight = (m['weight'] as int? ?? 0).clamp(0, 9).toInt()
       ..align = (m['align'] as int? ?? 1).clamp(0, 2).toInt()
+      ..startAtQuarter = m['startAtQuarter'] == true
       ..family = m['family'] as String? ?? ''
       ..italic = m['italic'] as bool? ?? false
       ..underline = m['underline'] as bool? ?? false
@@ -309,7 +313,8 @@ class PageStyle {
     if (value) {
       songBox ??= CaptionBox(title.isEmpty ? '악곡명' : title, 0, 0, .1, .8,
           vertical: true, bold: true, size: 23)
-        ..spacing = 6;
+        ..spacing = 6
+        ..startAtQuarter = true;
       if (leading < 1.35) leading = 1.6;
       rulePosition = rulePosition.clamp(.12, .72).toDouble();
     }
