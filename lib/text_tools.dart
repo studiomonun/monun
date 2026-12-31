@@ -679,12 +679,21 @@ class _OpacityFieldState extends State<_OpacityField> {
   }
   void normalize() {
     final text = '${widget.value}';
-    if (controller.text != text) controller.text = text;
+    if (controller.text != text) {
+      controller.value = TextEditingValue(
+          text: text, selection: TextSelection.collapsed(offset: text.length));
+    }
   }
   @override
   void didUpdateWidget(_OpacityField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!focus.hasFocus || !widget.enabled) normalize();
+    // Synchronize external slider changes even while the value field has focus.
+    // Do not move the caret when the user typed the new value themselves.
+    if (!focus.hasFocus || !widget.enabled ||
+        (oldWidget.value != widget.value &&
+            int.tryParse(controller.text) != widget.value)) {
+      normalize();
+    }
   }
   @override
   void dispose() {

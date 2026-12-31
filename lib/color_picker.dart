@@ -44,15 +44,20 @@ class _ColorDialogState extends State<_ColorDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(tr('색상 직접 입력')),
-    scrollable: true,
-    content: SizedBox(width: 310, child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        LayoutBuilder(builder: (context, c) {
-          final size = math.min(210.0, c.maxWidth);
-          return Center(child: SizedBox.square(dimension: size,
+  Widget build(BuildContext context) {
+    // AlertDialog computes intrinsic dimensions. LayoutBuilder cannot supply
+    // those dimensions, so bound the wheel from the route's viewport instead.
+    final viewport = MediaQuery.sizeOf(context);
+    final available = math.max(1.0, viewport.width - 128);
+    final width = math.min(310.0, available);
+    final size = math.min(210.0, width);
+    return AlertDialog(
+      title: Text(tr('색상 직접 입력')),
+      scrollable: true,
+      content: SizedBox(width: width, child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Center(child: SizedBox.square(dimension: size,
             child: GestureDetector(
               key: const ValueKey('color-disk'),
               behavior: HitTestBehavior.opaque,
@@ -60,46 +65,47 @@ class _ColorDialogState extends State<_ColorDialog> {
               onPanStart: (d) => point(d.localPosition, size),
               onPanUpdate: (d) => point(d.localPosition, size),
               child: CustomPaint(painter: _DiskPainter(hsv)),
-            )));
-        }),
-        Row(children: [
-          Text(tr('밝기')),
-          Expanded(child: Slider(
-            key: const ValueKey('color-brightness'),
-            value: hsv.value,
-            onChanged: (v) => update(hsv.withValue(v)),
-          )),
-          Text('${(100 * hsv.value).round()}%'),
-        ]),
-        Row(children: [
-          Container(width: 32, height: 32,
-            decoration: BoxDecoration(color: hsv.toColor(), shape: BoxShape.circle,
-                border: Border.all(color: Colors.black26))),
-          const SizedBox(width: 12),
-          Expanded(child: TextField(
-            key: const ValueKey('custom-color-hex'),
-            controller: hex,
-            decoration: InputDecoration(
-              labelText: tr('색상 코드 입력'),
-              hintText: '#315F91',
-              errorText: hex.text.isEmpty || valid
-                  ? null : tr('색상 코드를 확인하세요.'),
-            ),
-            onChanged: (_) => setState(() {
-              if (valid) hsv = HSVColor.fromColor(Color(
-                  0xff000000 | int.parse(hex.text.trim().replaceAll('#', ''), radix: 16)));
-            }),
-          )),
-        ]),
+            ))),
+          Row(children: [
+            Text(tr('밝기')),
+            Expanded(child: Slider(
+              key: const ValueKey('color-brightness'),
+              value: hsv.value,
+              onChanged: (v) => update(hsv.withValue(v)),
+            )),
+            Text('${(100 * hsv.value).round()}%'),
+          ]),
+          Row(children: [
+            Container(width: 32, height: 32,
+              decoration: BoxDecoration(color: hsv.toColor(), shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black26))),
+            const SizedBox(width: 12),
+            Expanded(child: TextField(
+              key: const ValueKey('custom-color-hex'),
+              controller: hex,
+              decoration: InputDecoration(
+                labelText: tr('색상 코드 입력'),
+                hintText: '#315F91',
+                errorText: hex.text.isEmpty || valid
+                    ? null : tr('색상 코드를 확인하세요.'),
+              ),
+              onChanged: (_) => setState(() {
+                if (valid) hsv = HSVColor.fromColor(Color(
+                    0xff000000 | int.parse(hex.text.trim().replaceAll('#', ''), radix: 16)));
+              }),
+            )),
+          ]),
+        ],
+      )),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('취소'))),
+        FilledButton(key: const ValueKey('custom-color-apply'),
+            onPressed: valid ? () => Navigator.pop(context,
+            0xff000000 | int.parse(hex.text.trim().replaceAll('#', ''), radix: 16)) : null,
+            child: Text(tr('선택'))),
       ],
-    )),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('취소'))),
-      FilledButton(onPressed: valid ? () => Navigator.pop(context,
-          0xff000000 | int.parse(hex.text.trim().replaceAll('#', ''), radix: 16)) : null,
-          child: Text(tr('선택'))),
-    ],
-  );
+    );
+  }
 }
 
 class _DiskPainter extends CustomPainter {

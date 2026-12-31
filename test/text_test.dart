@@ -39,6 +39,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(f);
       await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: 'Widget action: $f');
     }
     await tap(find.byKey(const ValueKey('custom-color-false')));
     final disk = find.byKey(const ValueKey('color-disk'));
@@ -46,9 +47,10 @@ void main() {
     final oldHex = t.widget<TextField>(hex).controller!.text;
     await t.tapAt(t.getCenter(disk) + const Offset(70, 0));
     await t.pumpAndSettle();
+    expect(t.takeException(), isNull, reason: 'Color wheel pointer');
     expect(t.widget<TextField>(hex).controller!.text, isNot(oldHex));
     await t.enterText(hex, '#315F91');
-    await tap(find.text('선택'));
+    await tap(find.byKey(const ValueKey('custom-color-apply')));
     expect(box.ink, 0xff315f91);
     await tap(find.byKey(ValueKey('color-true-${0xffffea89}')));
     final field = find.byKey(const ValueKey('highlight-opacity-value'));
@@ -57,11 +59,19 @@ void main() {
     await t.enterText(field, '40');
     await t.pumpAndSettle();
     expect(box.highlight, 0x66ffea89);
-    expect(t.widget<Slider>(find.byKey(
-        const ValueKey('highlight-opacity-slider'))).value, 40);
+    final opacitySlider = find.byKey(const ValueKey('highlight-opacity-slider'));
+    expect(t.widget<Slider>(opacitySlider).value, 40);
+    await tap(opacitySlider);
+    final changed = t.widget<Slider>(opacitySlider).value.round();
+    expect(t.widget<TextField>(field).controller!.text, '$changed');
+    expect((box.highlight >> 24) & 255, (changed * 255 / 100).round());
+    await t.ensureVisible(field);
+    await t.enterText(field, '40');
+    await t.pumpAndSettle();
+    expect(box.highlight, 0x66ffea89);
     await tap(find.byKey(const ValueKey('custom-color-true')));
     await t.enterText(hex, '#000000');
-    await tap(find.text('선택'));
+    await tap(find.byKey(const ValueKey('custom-color-apply')));
     expect(box.highlight, 0x66000000);
     await t.ensureVisible(field);
     await t.enterText(field, '0');
