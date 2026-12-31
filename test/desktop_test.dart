@@ -23,9 +23,9 @@ Future<void> chord(WidgetTester t, LogicalKeyboardKey key,
 JeongganScore current(WidgetTester t) =>
     t.widget<ScoreSheet>(find.byType(ScoreSheet).first).score;
 void main() {
-  final win = TargetPlatformVariant.only(TargetPlatform.windows);
+  final win = TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.linux});
   final desktops =
-      TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS});
+      TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux});
   testWidgets(
       'F1 shows native key labels, platform switch only changes help and search',
       (t) async {

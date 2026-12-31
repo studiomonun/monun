@@ -6,3 +6,5 @@
 - Flutter and Dart dependencies: licenses remain those of their respective projects; dependencies resolve from pubspec.yaml, not vendored package trees. Review generated dependency notices when distributing a native build.
 - MONUN source, logo, icons and MONUN Sans branding: no general open-source license was supplied with the archive; no new license grant is asserted. MONUN Sans contains only the MONUN lettering.
 - Example scores, exports (including audio), and screenshots are excluded until their public redistribution rights are confirmed. The original archive is preserved unchanged.
+
+- Linux runner scaffold adapted from Flutter SDK commit fd84ba6db81a704a5cc59ea539c3ecc244c930b3, BSD 3-Clause; license: linux/FLUTTER_TEMPLATE_LICENSE. Native GTK/GStreamer libraries are system dependencies, not bundled as copies by the MONUN package.

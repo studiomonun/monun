@@ -17,7 +17,7 @@ enum DesktopKeys {
   static bool primary(HardwareKeyboard keys) {
     if (keys.isAltPressed) return false;
     return switch (defaultTargetPlatform) {
-      TargetPlatform.windows => keys.isControlPressed && !keys.isMetaPressed,
+      TargetPlatform.windows || TargetPlatform.linux => keys.isControlPressed && !keys.isMetaPressed,
       TargetPlatform.macOS ||
       TargetPlatform.iOS =>
         keys.isMetaPressed && !keys.isControlPressed,
