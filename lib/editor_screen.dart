@@ -1,4 +1,5 @@
 import 'language.dart';
+import 'glyph_ink.dart';
 import 'package:flutter/gestures.dart';
 import 'desktop_keys.dart';
 import 'music.dart';
@@ -777,7 +778,7 @@ class _EditorScreenState extends State<EditorScreen>
     final n = groups.isEmpty ? score.rows : groups.reduce((a, b) => a + b);
     if (score.layers.any((grid) => grid.skip(n).any((r) => r[c].hasContent)) ||
         score.gapMarks.any((g) => score.gapColumn(g.lane) == c &&
-            (g.isBreath ? g.row + 1 >= n : g.end > n))) {
+            (g.isBreath ? g.end >= n - 1e-9 : g.end > n))) {
       await _confirm('각을 줄일 수 없습니다', '뒤쪽 정간의 음이나 행간 기호를 먼저 옮기세요.');
       return;
     }
@@ -993,7 +994,8 @@ class _EditorScreenState extends State<EditorScreen>
   void _stopGap() => setState(() => pendingGap = null);
   void _putGap(GapMark mark, {int? replace}) {
     if (!mark.fits(score.rows, score.columns, lines: score.style.lines) ||
-        mark.end > score.gapRowCount(mark.lane)) return;
+        mark.end > score.gapRowCount(mark.lane) ||
+        (mark.isBreath && !score.isBreathVisible(mark))) return;
     final marks = score.gapMarks;
     for (int i = 0; i < marks.length; i++) {
       if (i != replace && marks[i].intersects(mark)) {
@@ -1925,14 +1927,13 @@ class _EditorScreenState extends State<EditorScreen>
 
   void _pressNote(String note) {
     if (note == '<') {
-      final lane = selectedColumn + 1;
-      final rows = score.style.countAt(selectedColumn, score.rows);
-      if (selectedRow + 1 >= rows) return;
-      final index = score.gapMarks.indexWhere((m) => m.isBreath && m.lane == lane && m.row == selectedRow);
+      final mark = score.breathAfter(selectedRow, selectedColumn, selectedPath, part: part);
+      if (mark == null) return;
+      final index = score.gapMarks.indexWhere((m) => m.intersects(mark));
       if (index >= 0) {
         setState(() { _remember(); score.gapMarks.removeAt(index); });
       } else {
-        _putGap(GapMark(lane, selectedRow, const Ornament(id: 'studio-breath', name: '숨표', text: '<', side: OrnamentSide.right, scale: .85)));
+        _putGap(mark);
       }
       scoreFocus.requestFocus();
       return;
@@ -2459,7 +2460,7 @@ class _EditorScreenState extends State<EditorScreen>
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: depth >= 2 ? .75 : 3,
             vertical: depth >= 2 ? .25 : 1),
-        child: Text.rich(
+        child: GlyphInk(
           TextSpan(
             style: TextStyle(
               fontFamilyFallback: notationFallback,
@@ -2482,9 +2483,11 @@ class _EditorScreenState extends State<EditorScreen>
               ...right.map(markSpan),
             ],
           ),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          softWrap: false,
+          [
+            ...left.map((_) => .012),
+            depth == 0 ? .012 : 0,
+            ...right.map((_) => .012),
+          ],
         ),
       ),
     );

@@ -30,7 +30,7 @@ class BeatFraction {
 
 /// Baseline glyph point sizes before the renderer fits the available cell.
 double noteGlyphPointSize(int depth) =>
-    depth == 0 ? 17.0 : depth == 1 ? 42.5 : 42.5 * 1.30;
+    depth == 0 ? 17.0 * .90 : depth == 1 ? 42.5 : 42.5 * 1.30;
 
 enum OrnamentSide { left, right }
 
@@ -327,13 +327,15 @@ class GapMark {
       endOffset > 0 && endOffset <= 1 &&
       duration > _epsilon &&
       (span == 1 || isWave) &&
-      (!isBreath || (lane > 0 && row + 1 < rows &&
-          startOffset == 0 && endOffset == 1));
+      (!isBreath || (lane > 0 && end < rows - _epsilon));
 
-  bool intersects(GapMark other) =>
-      isBreath == other.isBreath && lane == other.lane &&
-      start < other.end - _epsilon &&
-      other.start < end - _epsilon;
+  // Breath signs occupy boundaries, not the entire preceding interval.
+  bool intersects(GapMark other) {
+    if (isBreath != other.isBreath || lane != other.lane) return false;
+    if (isBreath) return (end - other.end).abs() < _epsilon;
+    return start < other.end - _epsilon &&
+        other.start < end - _epsilon;
+  }
 
   Map<String, dynamic> toJson() => {
     'lane': lane, 'row': row, 'span': span, 'symbol': symbol.toJson(),
@@ -372,7 +374,8 @@ class GapMark {
       (groups[(mark.lane, mark.isBreath)] ??= []).add(mark);
     }
     for (final marks in groups.values) {
-      marks.sort((a, b) => a.start.compareTo(b.start));
+      marks.sort((a, b) => a.isBreath
+          ? a.end.compareTo(b.end) : a.start.compareTo(b.start));
       for (var i = 1; i < marks.length; i++) {
         if (marks[i - 1].intersects(marks[i]))
           throw const FormatException('overlapping gap marks');
@@ -459,6 +462,33 @@ class JeongganScore {
   int gapColumn(int lane) => lane > 0
       ? lane - 1 : ((-lane) ~/ 2) * perLine;
   int gapRowCount(int lane) => style.countAt(gapColumn(lane), rows);
+
+  bool isBreathVisible(GapMark mark) =>
+      mark.isBreath && mark.fits(rows, columns, lines: style.lines) &&
+      mark.end < gapRowCount(mark.lane) - GapMark._epsilon;
+
+  /// The next boundary of the selected leaf (including nested subdivisions).
+  GapMark? breathAfter(int row, int column, List<int> path, {int part = 0}) {
+    if (column < 0 || column >= columns || row < 0 ||
+        row >= style.countAt(column, rows) || part < 0 || part > extra.length) {
+      return null;
+    }
+    final root = layer(part)[row][column];
+    for (final leaf in root.timeline()) {
+      if (leaf.path.length != path.length ||
+          !List.generate(path.length, (i) => path[i] == leaf.path[i])
+              .every((same) => same)) continue;
+      final a = leaf.start;
+      final b = a + leaf.duration;
+      final mark = GapMark.interval(column + 1,
+          row + a.numerator / a.denominator,
+          row + b.numerator / b.denominator,
+          const Ornament(id: 'studio-breath', name: '숨표', text: '<',
+              side: OrnamentSide.right, scale: .85));
+      return isBreathVisible(mark) ? mark : null;
+    }
+    return null;
+  }
 
   /// Resolve a point in row units to a leaf's musical time interval.
   /// Nested horizontal leaves share the same physical band in the score,

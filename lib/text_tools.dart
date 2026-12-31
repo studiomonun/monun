@@ -1,4 +1,6 @@
 import 'language.dart';
+import 'color_picker.dart';
+import 'custom_fonts.dart';
 import 'appearance.dart';
 import 'package:flutter/services.dart';
 import 'commands.dart';
@@ -11,6 +13,7 @@ const fonts = {
   'TteoiJeonggan': '떠이정간체',
   'Apple SD Gothic Neo': '애플 SD 산돌고딕 Neo',
   'AppleMyungjo': '애플 명조',
+  'Hyean Gungseo': '혜안 궁서체 (설치 필요)',
   'NanumGothic': '나눔고딕',
   'NanumMyeongjo': '나눔명조',
   'Malgun Gothic': '맑은 고딕',
@@ -93,9 +96,9 @@ class _Lettering extends CustomPainter {
         color: Color(b.ink),
         height: b.vertical ? 1.22 : b.lineHeight,
         letterSpacing: b.vertical ? 0 : b.spacing,
-        fontWeight: b.bold ? FontWeight.w800 : FontWeight.normal,
+        fontWeight: b.weight == 0 && b.bold ? FontWeight.w800 : FontWeight.normal,
         fontStyle: b.italic ? FontStyle.italic : FontStyle.normal,
-        backgroundColor: b.highlight == 0 ? null : Color(b.highlight),
+        backgroundColor: b.weight == 0 && b.hasHighlight ? Color(b.highlight) : null,
         decoration: TextDecoration.combine([
           if (b.underline && !b.vertical) TextDecoration.underline,
           if (b.strike) TextDecoration.lineThrough
@@ -153,7 +156,33 @@ class _Lettering extends CustomPainter {
         x = (width - widths[i]) * ratio;
       }
       for (final p in rows[i]) {
-        p.paint(c, Offset(x + (widths[i] - p.width) / 2, y));
+        final origin = Offset(x + (widths[i] - p.width) / 2, y);
+        if (b.weight != 0 && b.hasHighlight) {
+          c.drawRect(origin & p.size, Paint()..color = Color(b.highlight));
+        }
+        if (b.weight == 0 || b.weight == 4) {
+          p.paint(c, origin);
+        } else {
+          // Change the actual outline, leaving the chosen family and metrics
+          // unchanged even for a font with only one available weight.
+          final delta = (b.weight - 4) * b.size * .012;
+          final outline = TextPainter(
+              text: TextSpan(text: (p.text as TextSpan).text,
+                  style: font.copyWith(
+                      foreground: Paint()
+                        ..color = Color(b.ink)
+                        ..style = PaintingStyle.stroke
+                        ..strokeWidth = delta.abs()
+                        ..strokeJoin = StrokeJoin.round
+                        ..blendMode = delta < 0 ? BlendMode.dstOut : BlendMode.srcOver,
+                      decoration: TextDecoration.none)),
+              textDirection: TextDirection.ltr)..layout();
+          if (delta < 0) c.saveLayer(null, Paint());
+          p.paint(c, origin);
+          outline.paint(c, origin);
+          if (delta < 0) c.restore();
+          outline.dispose();
+        }
         if (b.vertical && b.underline)
           c.drawLine(
               Offset(x, y),
@@ -209,6 +238,8 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
         ..frame = prev.frame
         ..ink = prev.ink
         ..highlight = prev.highlight
+        ..transparentBlackHighlight = prev.transparentBlackHighlight
+        ..weight = prev.weight
         ..align = prev.align
         ..family = prev.family
         ..italic = prev.italic
@@ -244,7 +275,7 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
     }
     if (shift) return false;
     if (k == LogicalKeyboardKey.keyB) {
-      change(() => b.bold = !b.bold);
+      change(() => setBold(!b.bold));
       return true;
     }
     if (k == LogicalKeyboardKey.keyI) {
@@ -276,49 +307,48 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
     0xffe3ccff,
     0xffffffff
   ];
+  void setBold(bool value) {
+    b.bold = value;
+    b.weight = 0;
+  }
+
+  int get highlightOpacity => b.hasHighlight
+      ? (((b.highlight >> 24) & 255) * 100 / 255).round() : 100;
+
+  void setHighlightColor(int color) {
+    if (color == 0) {
+      b.highlight = 0;
+      b.transparentBlackHighlight = false;
+      return;
+    }
+    final alpha = b.hasHighlight ? (b.highlight >> 24) & 255 : 255;
+    b.highlight = (alpha << 24) | (color & 0xffffff);
+    b.transparentBlackHighlight = b.highlight == 0;
+  }
+
+  void setHighlightOpacity(int value) {
+    final alpha = (value * 255 / 100).round();
+    b.highlight = (alpha << 24) | (b.highlight & 0xffffff);
+    b.transparentBlackHighlight = b.highlight == 0;
+  }
+
   Future<void> custom(bool mark) async {
-    String value = '';
-    final result = await showDialog<int>(
-        context: context,
-        builder: (ctx) => StatefulBuilder(builder: (ctx, update) {
-              final valid = RegExp(r'^#?[0-9a-fA-F]{6}$').hasMatch(value);
-              return AlertDialog(
-                  title: Text(tr('색상 직접 입력')),
-                  content: TextField(
-                      autofocus: true,
-                      decoration: InputDecoration(
-                          hintText: '#315F91',
-                          helperText: trMaybe('16진수 색상 코드 6자리를 입력하세요.'),
-                          errorText: trMaybe(
-                              value.isEmpty || valid ? null : '색상 코드를 확인하세요.')),
-                      onChanged: (v) => update(() => value = v.trim())),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const UiLabel('취소')),
-                    FilledButton(
-                        onPressed: valid
-                            ? () => Navigator.pop(
-                                ctx,
-                                0xff000000 |
-                                    int.parse(value.replaceAll('#', ''),
-                                        radix: 16))
-                            : null,
-                        child: Text(tr('선택')))
-                  ]);
-            }));
-    if (result != null && mounted)
+    final result = await pickCustomColor(context,
+        mark ? (b.hasHighlight ? b.highlight : 0xffffea89) : b.ink);
+    if (result != null && mounted) {
       change(() {
         if (mark) {
-          b.highlight = result;
+          setHighlightColor(result);
         } else {
           b.ink = result;
         }
       });
+    }
   }
 
   Widget palette(bool mark) {
-    final current = mark ? b.highlight : b.ink;
+    final current = mark ? (b.hasHighlight ? opaqueRgb(b.highlight) : 0)
+        : opaqueRgb(b.ink);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(tr(mark ? '하이라이트' : '글자 색상'),
           style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -330,14 +360,12 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
           if (current != 0 && !colors.contains(current)) current
         ])
           Tooltip(
-              message: trMaybe(v == 0
-                  ? '하이라이트 지우기'
-                  : '#${v.toRadixString(16).substring(2).toUpperCase()}'),
+              message: v == 0 ? tr('하이라이트 지우기') : hexRgb(v),
               child: InkWell(
                   key: ValueKey('color-$mark-$v'),
                   onTap: () => change(() {
                         if (mark) {
-                          b.highlight = v;
+                          setHighlightColor(v);
                         } else {
                           b.ink = v;
                         }
@@ -358,15 +386,30 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
                                       ? Colors.black
                                       : Colors.white)
                               : null))),
-        InkWell(
+        Tooltip(
+          message: tr('색상 직접 입력'),
+          child: InkWell(
+            key: ValueKey('custom-color-$mark'),
             onTap: () => custom(mark),
-            child: Tooltip(
-                message: trMaybe('색상 코드 입력'),
-                child: SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: Icon(Icons.colorize_outlined, size: 19))))
+            child: const SizedBox(width: 28, height: 28,
+                child: Icon(Icons.color_lens_outlined, size: 21))))
       ]),
+      if (mark)
+        Row(children: [
+          Text(tr('불투명도')),
+          Expanded(child: Slider(
+            key: const ValueKey('highlight-opacity-slider'),
+            min: 0, max: 100, divisions: 100,
+            value: highlightOpacity.toDouble(),
+            onChangeStart: !b.hasHighlight ? null : (_) => history.remember(snapshot()),
+            onChanged: !b.hasHighlight ? null
+                : (v) => setState(() => setHighlightOpacity(v.round())),
+          )),
+          SizedBox(width: 74, child: _OpacityField(
+            value: highlightOpacity, enabled: b.hasHighlight,
+            onChanged: (v) => change(() => setHighlightOpacity(v)),
+          )),
+        ]),
       const SizedBox(height: 12)
     ]);
   }
@@ -395,8 +438,46 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
           selected: value,
           showCheckmark: false,
           onSelected: (v) => change(() => update(v)));
+  Future<void> addFont() async {
+    // Choose a name first, then let the native open panel grant access.
+    String name = '';
+    final chosen = await showDialog<String>(context: context,
+        builder: (ctx) => StatefulBuilder(builder: (ctx, update) => AlertDialog(
+          title: Text(tr('사용자 글꼴 추가')),
+          content: TextField(
+            key: const ValueKey('custom-font-name'),
+            autofocus: true,
+            maxLength: 80,
+            onChanged: (v) => update(() => name = v.trim()),
+            decoration: InputDecoration(labelText: tr('글꼴 이름'),
+              helperText: tr('사용이 허용된 TTF 또는 OTF 파일을 선택하세요.')),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('취소'))),
+            FilledButton(onPressed: name.isEmpty ? null : () => Navigator.pop(ctx, name),
+              child: Text(tr('파일 선택'))),
+          ],
+        )));
+    if (chosen == null || !mounted) return;
+    try {
+      final bytes = await selectFontFile();
+      if (bytes == null || !mounted) return;
+      final family = await importCustomFont(chosen, bytes);
+      if (mounted) change(() => b.family = family);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(tr('글꼴을 추가하지 못했습니다. 파일 형식과 중복 이름을 확인하세요.'))));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final availableFonts = <String, String>{...fonts, ...customFonts,
+      if (!fonts.containsKey(b.family) && !customFonts.containsKey(b.family))
+        b.family: b.family.startsWith(customFontPrefix)
+            ? b.family.substring(customFontPrefix.length) : b.family};
     void commit(String action) {
       if (b.text.trim().isEmpty) {
         change(() => error = true);
@@ -458,7 +539,7 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
           isExpanded: true,
           decoration: InputDecoration(labelText: tr('글꼴')),
           items: [
-            for (final e in fonts.entries)
+            for (final e in availableFonts.entries)
               DropdownMenuItem(
                   value: e.key,
                   child: Text(tr(e.value),
@@ -466,11 +547,21 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
                           TextStyle(fontFamily: e.key.isEmpty ? null : e.key)))
           ],
           onChanged: (v) => change(() => b.family = v ?? '')),
+      Align(alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const ValueKey('add-custom-font'),
+            onPressed: addFont,
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(tr('사용자 글꼴 추가')))),
       Text(tr('기기에 없는 글꼴은 대체 글꼴로 표시됩니다.'), style: TextStyle(fontSize: 12)),
       range('글자 크기', b.size, 5, 120, (v) => b.size = v.roundToDouble(),
           unit: ' pt'),
+      range('글자 굵기', b.effectiveWeight * 100.0, 100, 900, (v) {
+        b.weight = (v / 100).round();
+        b.bold = b.weight >= 7;
+      }),
       Wrap(spacing: 6, children: [
-        toggle('굵게', b.bold, (v) => b.bold = v),
+        toggle('굵게', b.bold, setBold),
         toggle('기울임', b.italic, (v) => b.italic = v),
         toggle('밑줄', b.underline, (v) => b.underline = v),
         toggle('취소선', b.strike, (v) => b.strike = v),
@@ -564,3 +655,55 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
   }
 }
 
+
+
+class _OpacityField extends StatefulWidget {
+  final int value;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+  const _OpacityField({required this.value, required this.enabled,
+      required this.onChanged});
+  @override
+  State<_OpacityField> createState() => _OpacityFieldState();
+}
+
+class _OpacityFieldState extends State<_OpacityField> {
+  late final controller = TextEditingController(text: '${widget.value}');
+  final focus = FocusNode();
+  @override
+  void initState() {
+    super.initState();
+    focus.addListener(() {
+      if (!focus.hasFocus) normalize();
+    });
+  }
+  void normalize() {
+    final text = '${widget.value}';
+    if (controller.text != text) controller.text = text;
+  }
+  @override
+  void didUpdateWidget(_OpacityField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!focus.hasFocus || !widget.enabled) normalize();
+  }
+  @override
+  void dispose() {
+    focus.dispose();
+    controller.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => TextField(
+    key: const ValueKey('highlight-opacity-value'),
+    controller: controller, focusNode: focus, enabled: widget.enabled,
+    keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(3)],
+    decoration: const InputDecoration(suffixText: '%', isDense: true),
+    onChanged: (s) {
+      final n = int.tryParse(s);
+      if (n != null && n <= 100 && n != widget.value) widget.onChanged(n);
+    },
+    onSubmitted: (_) => normalize(),
+  );
+}

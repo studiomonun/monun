@@ -159,5 +159,16 @@ void main() {
     expect(breath.center.dy,
         closeTo(frame.top + scale * (paper.margin +
             layout.y * (paper.contentHeight - 20) + g.lineTop(1) + g.lineHeight / 3), .01));
+    expect(breath.width, closeTo(scale * breathMarkSize, .01));
+    score.cells[0][2].setParts(3, depth: 0);
+    score.gapMarks.add(score.breathAfter(0, 2, [0])!);
+    await t.pumpWidget(MaterialApp(home: FittedBox(
+        child: ScoreSheet(score: score, paper: paper))));
+    await t.pumpAndSettle();
+    final sub = t.getRect(find.byKey(
+        const ValueKey('breath-3-0-0.333333333')));
+    expect(sub.left, closeTo(breath.left, .01));
+    expect(sub.center.dy, closeTo(breath.center.dy - scale * g.lineHeight * 2 / 9, .01));
+    expect(t.takeException(), isNull);
   });
 }

@@ -61,17 +61,19 @@ class MainFlutterWindow: NSWindow {
         guard let text = call.arguments as? String, let url = URL(string: text), url.scheme == "mailto" else { result(false); return }
         result(NSWorkspace.shared.open(url)); return
       }
-      if call.method == "project" || call.method == "picture" {
+      if call.method == "project" || call.method == "picture" || call.method == "font" {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = call.method == "project"
           ? [UTType(filenameExtension: "monun") ?? UTType(importedAs: "com.studiomonun.project", conformingTo: .data)]
-          : [.png, .jpeg]
+          : call.method == "font"
+            ? [UTType(filenameExtension: "ttf") ?? .data, UTType(filenameExtension: "otf") ?? .data]
+            : [.png, .jpeg]
         panel.allowsMultipleSelection = false
         panel.beginSheetModal(for: window) { response in
           guard response == .OK, let url = panel.url else { result(nil); return }
           do {
             let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            guard size <= (call.method == "project" ? 67108864 : 8388608) else {
+            guard size <= (call.method == "project" ? 67108864 : call.method == "font" ? 16777216 : 8388608) else {
               result(FlutterError(code:"size",message:"파일이 너무 큽니다.",details:nil)); return
             }
             result(FlutterStandardTypedData(bytes: try Data(contentsOf: url)))

@@ -1,4 +1,5 @@
 import 'language.dart';
+import 'custom_fonts.dart';
 import 'appearance.dart';
 import 'reports.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(['국립국악원 국악기 디지털 음원'],
         await rootBundle.loadString('assets/sounds/CREDITS.txt'));
   });
+  await loadCustomFonts();
   final preferences = AppearanceStore();
   final initial = await preferences.read();
   Future<void> updateWindow(StudioLook look) async {

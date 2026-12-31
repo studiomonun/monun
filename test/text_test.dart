@@ -9,6 +9,71 @@ import 'package:jeongganbo_studio/score_model.dart';
 import 'package:jeongganbo_studio/text_tools.dart';
 
 void main() {
+  test('transparent black highlight and custom stroke weight round trip', () {
+    final b = CaptionBox('곡명', 0, 0, .2, .4)
+      ..transparentBlackHighlight = true
+      ..weight = 3
+      ..family = 'MONUN Custom: Test';
+    final restored = CaptionBox.read(b.toJson());
+    expect(restored.hasHighlight, isTrue);
+    expect(restored.highlight, 0);
+    expect(restored.effectiveWeight, 3);
+    expect(restored.family, b.family);
+    expect(restored.toJson(), b.toJson());
+  });
+
+  testWidgets('color disk, HEX and highlight opacity are synchronized', (t) async {
+    t.view.physicalSize = const Size(1460, 1040);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    final box = CaptionBox('곡명', 0, 0, .2, .4);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(
+      builder: (context) => TextButton(
+          onPressed: () => editCaption(context, box, creating: false),
+          child: const Text('open-format'))))));
+    await t.tap(find.text('open-format'));
+    await t.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+    await tap(find.byKey(const ValueKey('custom-color-false')));
+    final disk = find.byKey(const ValueKey('color-disk'));
+    final hex = find.byKey(const ValueKey('custom-color-hex'));
+    final oldHex = t.widget<TextField>(hex).controller!.text;
+    await t.tapAt(t.getCenter(disk) + const Offset(70, 0));
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(hex).controller!.text, isNot(oldHex));
+    await t.enterText(hex, '#315F91');
+    await tap(find.text('선택'));
+    expect(box.ink, 0xff315f91);
+    await tap(find.byKey(ValueKey('color-true-${0xffffea89}')));
+    final field = find.byKey(const ValueKey('highlight-opacity-value'));
+    await t.ensureVisible(field);
+    await t.pumpAndSettle();
+    await t.enterText(field, '40');
+    await t.pumpAndSettle();
+    expect(box.highlight, 0x66ffea89);
+    expect(t.widget<Slider>(find.byKey(
+        const ValueKey('highlight-opacity-slider'))).value, 40);
+    await tap(find.byKey(const ValueKey('custom-color-true')));
+    await t.enterText(hex, '#000000');
+    await tap(find.text('선택'));
+    expect(box.highlight, 0x66000000);
+    await t.ensureVisible(field);
+    await t.enterText(field, '0');
+    await t.pumpAndSettle();
+    expect(box.hasHighlight, isTrue);
+    expect(box.highlight, 0);
+    await tap(find.byKey(const ValueKey('color-true-0')));
+    expect(box.hasHighlight, isFalse);
+    await tap(find.text('적용'));
+    expect(t.takeException(), isNull);
+  });
+
   test('old text and new typography survive serialization', () {
     final b = CaptionBox.read({
       'text': '제목',

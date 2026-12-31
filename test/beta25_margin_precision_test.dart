@@ -9,6 +9,33 @@ const symbol = Ornament(
     id: 'test-mark', name: '기호', text: '∧', scale: .85);
 
 void main() {
+  test('breaths occupy distinct musical boundaries, including nested leaves', () {
+    final score = JeongganScore.empty(rows: 2, columns: 2);
+    score.cells[0][0].setParts(3, depth: 0);
+    score.cells[0][0].at([1]).setParts(3, depth: 1);
+    final first = score.breathAfter(0, 0, [0])!;
+    final nested = score.breathAfter(0, 0, [1, 0])!;
+    final last = score.breathAfter(0, 0, [2])!;
+    expect(first.end, closeTo(1 / 3, 1e-10));
+    expect(nested.end, closeTo(4 / 9, 1e-10));
+    expect(last.end, 1);
+    expect(first.intersects(nested), isFalse);
+    expect(first.intersects(last), isFalse);
+    final legacy = GapMark(1, 0, last.symbol);
+    expect(last.intersects(legacy), isTrue);
+    score.gapMarks.addAll([first, nested, legacy]);
+    expect(score.breathAfter(1, 0, []), isNull);
+    score.cells[1][0].setParts(3, depth: 0);
+    expect(score.breathAfter(1, 0, [0])!.end, closeTo(4 / 3, 1e-10));
+    expect(score.breathAfter(1, 0, [2]), isNull);
+    final restored = JeongganScore.fromJson(jsonDecode(jsonEncode(score.toJson())));
+    expect(restored.gapMarks.map((m) => m.toJson()),
+        score.gapMarks.map((m) => m.toJson()));
+    expect(() => GapMark.readList([
+      ...score.gapMarks.map((m) => m.toJson()), last.toJson()
+    ], 2, 2), throwsFormatException);
+  });
+
   test('three subbeats in ONE jeonggan have disjoint, persistent margins', () {
     final score = JeongganScore.empty(rows: 4, columns: 2);
     score.cells[0][0].setParts(3, depth: 0);
@@ -68,7 +95,7 @@ void main() {
     }
     expect(() => Ornament.fromJson(symbol.copyWith(scale: 2.41).toJson()),
         throwsFormatException);
-    expect(noteGlyphPointSize(0), 17);
+    expect(noteGlyphPointSize(0), closeTo(15.3, 1e-10));
     expect(noteGlyphPointSize(1), 42.5);
     expect(noteGlyphPointSize(2), closeTo(55.25, 1e-10));
   });

@@ -64,7 +64,7 @@ class Desktop {
         reply->Success(Value(reinterpret_cast<INT_PTR>(ShellExecuteW(hwnd,L"open",url.c_str(),nullptr,nullptr,SW_SHOWNORMAL))>32));return;
       }
       auto bytes=call.arguments()?std::get_if<Bytes>(call.arguments()):nullptr;
-      bool reading=m=="project"||m=="picture";
+      bool reading=m=="project"||m=="picture"||m=="font";
       if(!reading&&(!bytes||bytes->empty())){reply->Error("data","Empty file");return;}
       if(m=="play"){
         wave=*bytes;
@@ -80,7 +80,7 @@ class Desktop {
       const std::vector<std::string> permitted={"mid","wav","pdf","jpg","png","svg","hwpx","monun","zip","eml"};
       if(!reading&&std::find(permitted.begin(),permitted.end(),m)==permitted.end()){reply->NotImplemented();return;}
       std::wstring ext=reading?L"monun":std::wstring(m.begin(),m.end());
-      std::wstring filter=m=="picture"?L"*.png;*.jpg;*.jpeg":L"*."+ext;
+      std::wstring filter=m=="font"?L"*.ttf;*.otf":m=="picture"?L"*.png;*.jpg;*.jpeg":L"*."+ext;
       filter=filter+L'\0'+filter+L'\0';
       wchar_t path[32768]={};
       if(!reading) wcscpy_s(path,(L"MONUN."+ext).c_str());
@@ -97,7 +97,7 @@ class Desktop {
         HANDLE f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
         if(f==INVALID_HANDLE_VALUE){reply->Error("read","Cannot open file");return;}
         LARGE_INTEGER n{};
-        if(!GetFileSizeEx(f,&n)||n.QuadPart<1||n.QuadPart>(m=="project"?67108864:8388608)){
+        if(!GetFileSizeEx(f,&n)||n.QuadPart<1||n.QuadPart>(m=="project"?67108864:m=="font"?16777216:8388608)){
           CloseHandle(f);reply->Error("size","Invalid file size");return;
         }
         Bytes data(n.LowPart);DWORD count=0;

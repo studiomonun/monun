@@ -1,4 +1,5 @@
 import 'language.dart';
+import 'glyph_ink.dart';
 import 'design_handles.dart';
 import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
@@ -249,16 +250,15 @@ class GapGlyph extends StatelessWidget {
           return Center(
               child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(mark.symbol.text,
-                      maxLines: 1,
-                      softWrap: false,
-                      textScaler: TextScaler.noScaling,
+                  child: GlyphInk(TextSpan(
                       style: TextStyle(
                           fontFamily: 'TteoiJeonggan',
                           fontFamilyFallback: notationFallback,
                           color: color,
                           height: 1.13,
-                          fontSize: size))));
+                          fontSize: size),
+                      children: [TextSpan(text: mark.symbol.text)]),
+                      const [.012], textScaler: TextScaler.noScaling)));
         })));
   }
 }
@@ -290,7 +290,7 @@ class _WavePainter extends CustomPainter {
         path,
         Paint()
           ..color = color
-          ..strokeWidth = math.min(w * .14, 1.6) * scale
+          ..strokeWidth = math.min(w * .14, 1.6) * scale * .90
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke);
   }

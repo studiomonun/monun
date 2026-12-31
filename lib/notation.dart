@@ -95,6 +95,11 @@ class CaptionBox {
   bool vertical, bold, frame;
   int ink = 0xff181818, highlight = 0, align = 1;
   String family = '';
+  bool transparentBlackHighlight = false;
+  bool get hasHighlight => highlight != 0 || transparentBlackHighlight;
+  // Zero means the legacy normal/bold setting; 1..9 are explicit weights.
+  int weight = 0;
+  int get effectiveWeight => weight == 0 ? (bold ? 8 : 4) : weight;
   bool italic = false, underline = false, strike = false;
   double angle = 0, slant = 0, spacing = 0, lineHeight = 1.22;
   CaptionBox(this.text, this.x, this.y, this.w, this.h,
@@ -114,6 +119,9 @@ class CaptionBox {
         'bold': bold,
         'ink': ink,
         'highlight': highlight,
+        if (transparentBlackHighlight && highlight == 0)
+          'transparentBlackHighlight': true,
+        if (weight != 0) 'weight': weight,
         'align': align,
         'family': family,
         'italic': italic,
@@ -142,6 +150,9 @@ class CaptionBox {
       ..role = m['role'] as String? ?? ''
       ..ink = m['ink'] as int? ?? 0xff181818
       ..highlight = m['highlight'] as int? ?? 0
+      ..transparentBlackHighlight = m['transparentBlackHighlight'] == true &&
+          (m['highlight'] as int? ?? 0) == 0
+      ..weight = (m['weight'] as int? ?? 0).clamp(0, 9).toInt()
       ..align = (m['align'] as int? ?? 1).clamp(0, 2).toInt()
       ..family = m['family'] as String? ?? ''
       ..italic = m['italic'] as bool? ?? false

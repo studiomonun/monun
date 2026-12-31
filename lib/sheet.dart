@@ -1,4 +1,5 @@
 import 'language.dart';
+import 'glyph_ink.dart';
 import 'design_handles.dart';
 import 'score_geometry.dart';
 import 'gap_marks.dart';
@@ -9,6 +10,8 @@ import 'text_tools.dart';
 import 'package:material_ui/material_ui.dart';
 import 'document_model.dart';
 import 'score_model.dart';
+
+const double breathMarkSize = 9.639 * .90;
 
 class ScoreSheet extends StatelessWidget {
   final JeongganScore score;
@@ -197,13 +200,15 @@ class ScoreSheet extends StatelessWidget {
                             child: Center(
                                 child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    child: Text(text,
+                                    child: GlyphInk(TextSpan(
                                         style: const TextStyle(
                                             fontFamily: 'TteoiJeonggan',
                                             fontFamilyFallback:
                                                 notationFallback,
                                             fontSize: 24,
-                                            color: sheetInk)))))))));
+                                            color: sheetInk),
+                                        children: [TextSpan(text: text)]),
+                                        const [.012]))))))));
       }
 
       List<Widget> columnRules(double x, bool right) => [
@@ -529,19 +534,20 @@ class ScoreSheet extends StatelessWidget {
                               h,
                               GapLayer(
                                   score: score, lanes: lanes, tools: gapTools)),
-                        for (final mark in score.gapMarks.where((m) =>
-                            m.isBreath && m.lane > 0 && m.lane <= score.columns &&
-                            m.row + 1 < s.countAt(m.lane - 1, score.rows)))
+                        for (final mark in score.gapMarks.where(score.isBreathVisible))
                           rect(
                             s.x * pw + g.left((mark.lane - 1) ~/ g.across,
                                 (mark.lane - 1) % g.across) +
                                 g.cell((mark.lane - 1) ~/ g.across),
                             s.y * ph + g.lineTop((mark.lane - 1) ~/ g.across) +
-                                g.lineHeight * (mark.row + 1) /
-                                    s.countAt(mark.lane - 1, score.rows) - 4.8195,
-                            9.639, 9.639,
+                                g.lineHeight * mark.end /
+                                    s.countAt(mark.lane - 1, score.rows) -
+                                breathMarkSize / 2,
+                            breathMarkSize, breathMarkSize,
                             IgnorePointer(
-                                key: ValueKey('breath-${mark.lane}-${mark.row}'),
+                                key: ValueKey(mark.endOffset == 1
+                                    ? 'breath-${mark.lane}-${mark.row}'
+                                    : 'breath-${mark.lane}-${mark.row}-${mark.endOffset.toStringAsFixed(9)}'),
                                 child: const CustomPaint(painter: _BreathPainter()))),
                         if (placement != null)
                           Positioned.fill(child: GuideOverlay(placement!)),
@@ -570,12 +576,16 @@ class ScoreSheet extends StatelessWidget {
     return Center(
         child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(n.text + n.ornaments.map((m) => m.text).join(),
-                style: const TextStyle(
+            child: GlyphInk(TextSpan(
+                style: TextStyle(
                     fontFamilyFallback: notationFallback,
                     fontFamily: 'TteoiJeonggan',
-                    fontSize: 22,
-                    color: sheetInk))));
+                    fontSize: noteGlyphPointSize(depth),
+                    color: sheetInk),
+                children: [
+                  TextSpan(text: n.text),
+                  for (final mark in n.ornaments) TextSpan(text: mark.text),
+                ]), [depth == 0 ? .012 : 0, ...n.ornaments.map((_) => .012)])));
   }
 }
 
@@ -590,7 +600,7 @@ class _BreathPainter extends CustomPainter {
     canvas.drawPath(path, Paint()
       ..color = sheetInk
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
+      ..strokeWidth = 0.9 * .90
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round);
   }
