@@ -50,6 +50,53 @@ void main() {
     expect(result!.voices.first, '대금');
   });
 
+  testWidgets('Reselecting an active ensemble preserves saved names and playback IDs', (t) async {
+    var score = JeongganScore.empty()
+      ..arrangeVoices(['대금', '가야금'], displayNames: ['대금 독주', '']);
+    EnsembleChoice? result;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
+      TextButton(onPressed: () async {
+        result = await chooseEnsemble(context, score.voices, oldNames: score.voiceNames);
+        if (result != null) {
+          score.arrangeVoices(result!.voices, displayNames: result!.names);
+          score = JeongganScore.fromJson(score.toJson());
+        }
+      }, child: const Text('open'))))));
+    final duet = find.byKey(const ValueKey('ensemble-이중주'));
+    final trio = find.byKey(const ValueKey('ensemble-삼중주'));
+    final apply = find.byKey(const ValueKey('ensemble-apply'));
+    Future<void> open() async {
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+    }
+    await open();
+    await t.tap(duet);
+    await t.pumpAndSettle();
+    await t.tap(apply);
+    await t.pumpAndSettle();
+    expect(result!.voices, ['대금', '가야금']);
+    expect(result!.names, ['대금 독주', '']);
+    expect(score.voiceNames, ['대금 독주', '']);
+    // A genuine preset change still alters the lineup; cancel preserves
+    // the original persisted arrangement and both names.
+    await open();
+    await t.tap(trio);
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ensemble-voice-2')), findsOneWidget);
+    await t.tap(find.text('취소'));
+    await t.pumpAndSettle();
+    expect(result, isNull);
+    expect(score.voices, ['대금', '가야금']);
+    expect(score.voiceNames, ['대금 독주', '']);
+    await open();
+    await t.tap(trio);
+    await t.pumpAndSettle();
+    await t.tap(apply);
+    await t.pumpAndSettle();
+    expect(result!.voices, ['대금', '해금', '가야금']);
+    expect(result!.names, [null, null, null]);
+  });
+
   testWidgets('RGB sliders and HSV/HEX share one color', (t) async {
     await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
       TextButton(onPressed: () => pickCustomColor(context, 0xff000000),

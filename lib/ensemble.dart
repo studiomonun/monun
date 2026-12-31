@@ -71,7 +71,11 @@ Future<EnsembleChoice?> chooseEnsemble(
                                   showCheckmark: false,
                                   selected:
                                       voices.join('|') == e.value.join('|'),
-                                  onSelected: (_) => change(List.of(e.value)))
+                                  onSelected: (selected) {
+                                    // Reselecting the active preset must not clear
+                                    // user-defined labels (including explicit blanks).
+                                    if (selected) change(List.of(e.value));
+                                  })
                           ]),
                           if (voices.isNotEmpty) ...[
                             const Divider(height: 26),
