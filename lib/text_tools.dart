@@ -390,13 +390,11 @@ class _FormatState extends State<_FormatDialog> with Commands<_FormatDialog> {
                                       ? Colors.black
                                       : Colors.white)
                               : null))),
-        Tooltip(
-          message: tr('색상 직접 입력'),
-          child: InkWell(
-            key: ValueKey('custom-color-$mark'),
-            onTap: () => custom(mark),
-            child: const SizedBox(width: 28, height: 28,
-                child: Icon(Icons.color_lens_outlined, size: 21))))
+        TextButton.icon(
+          key: ValueKey('custom-color-$mark'),
+          onPressed: () => custom(mark),
+          icon: const Icon(Icons.color_lens_outlined, size: 21),
+          label: Text('${tr('색상 직접 입력')} · RGB / HSV / HEX'))
       ]),
       if (mark)
         Row(children: [
