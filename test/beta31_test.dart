@@ -31,6 +31,13 @@ void main() {
     expect(t.widget<Text>(label).data, '향\n피\n리\n독\n주');
     final area = find.byKey(const ValueKey('ensemble-label-area-0-0-0')).first;
     expect(t.getSize(area).height, greaterThan(17));
+    final shortLabel = find.byKey(const ValueKey('ensemble-name-0-0-1')).first;
+    final shortArea = find.byKey(const ValueKey('ensemble-label-area-0-0-1')).first;
+    expect(t.widget<Text>(shortLabel).data, '대\n금');
+    expect(t.getSize(shortArea).height, closeTo(t.getSize(area).height, .01));
+    expect(t.getTopLeft(shortArea).dy, closeTo(t.getTopLeft(area).dy, .01));
+    expect(t.getTopLeft(label).dy, closeTo(t.getTopLeft(area).dy, .01));
+    expect(t.getTopLeft(shortLabel).dy, closeTo(t.getTopLeft(label).dy, .01));
     expect(t.takeException(), isNull);
   });
 

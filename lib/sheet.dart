@@ -240,15 +240,22 @@ class ScoreSheet extends StatelessWidget {
         ];
       }
 
+      // Use one label area per system, bounded by its existing header or
+      // inter-system space. The longest name keeps its original area;
+      // shorter names share its top edge instead of ending at the grid.
+      final available = (lineIndex == 0 ? top : g.space)
+          .clamp(0.0, double.infinity).toDouble();
+      var desired = 17.0;
+      if (score.ensemble) {
+        for (var k = 0; k < score.partCount; k++) {
+          final nameHeight = score.voiceName(k).characters.length * 12.0 + 2;
+          if (nameHeight > desired) desired = nameHeight;
+        }
+      }
+      final height = desired.clamp(0.0, available).toDouble();
+
       Widget ensembleLabel(int c, int k) {
         final name = score.voiceName(k);
-        // Keep the column and bottom edge fixed, using the existing header
-        // or inter-system space rather than squeezing every name into 17 pt.
-        final available = (lineIndex == 0 ? top : g.space)
-            .clamp(0.0, double.infinity).toDouble();
-        final desired = (name.characters.length * 12.0 + 2)
-            .clamp(17.0, double.infinity).toDouble();
-        final height = desired.clamp(0.0, available).toDouble();
         return rect(
             g.left(lineIndex, c) +
                 cw * (score.partCount - 1 - k) / score.partCount,
@@ -260,7 +267,7 @@ class ScoreSheet extends StatelessWidget {
                     key: ValueKey('ensemble-label-area-$lineIndex-$c-$k'),
                     padding: const EdgeInsets.symmetric(horizontal: 1),
                     child: FittedBox(
-                        alignment: Alignment.bottomCenter,
+                        alignment: Alignment.topCenter,
                         fit: BoxFit.scaleDown,
                         child: Text(name.characters.join('\n'),
                             key: ValueKey('ensemble-name-$lineIndex-$c-$k'),
