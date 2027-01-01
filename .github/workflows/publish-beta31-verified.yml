@@ -1,0 +1,189 @@
+name: Publish verified MONUN Beta 3.1 installers
+run-name: Verify universal Mac DMG and publish Beta 3.1
+on:
+  push:
+    branches:
+      - delivery/beta-3.1
+permissions:
+  contents: read
+concurrency:
+  group: monun-beta31-publish
+  cancel-in-progress: false
+env:
+  TAG: v0.11.1-beta.3.1
+  SOURCE_SHA: f2edf10c1c4b632c400531be0724061c174ceb76
+  LINUX_RUN: '53128630710'
+  DESKTOP_RUN: '53129060951'
+  LINUX_JOB: '164519843479'
+  WIN_JOB: '164521167245'
+  INTEL_JOB: '164521167138'
+  LINUX_ARTIFACT: '18397187043'
+  WIN_ARTIFACT: '18396948565'
+  INTEL_ARTIFACT: '18398431300'
+  LINUX_ZIP_SHA: 7dc3a1e01100df2578171f31369acc9f422274d3dbc7edb491720005b8e78a19
+  WIN_ZIP_SHA: c0725ee4719935a0e8d18d37d0786a5de5c7292169f4e84dd8e1952686767db5
+  INTEL_ZIP_SHA: 4f5f768b2816f5b505e855a1cb82e3e64f57382ae3e34c34a9f336db18898148
+  DEB_SHA: 843cb21065e21f48c87969fccca1379a964c657c1f01f4c6869faa0a636d4f06
+  TARGZ_SHA: 0e71b6b29fe90b29f2e966ce038be056c90bc67c79aa5c6097e9ac0da5d67739
+  EXE_SHA: e8e1c8565241fc4ac9e5283f1968d80a24eb82384b953f935bae89c1b8decbb5
+  DMG_SHA: 1488910207b69946cbe50056e0fa9661fc0b5000a76584f163bdab51e52307e1
+jobs:
+  verify-universal:
+    if: github.repository == 'studiomonun/monun' && github.ref == 'refs/heads/delivery/beta-3.1'
+    name: Verify existing universal Mac installer (Intel and arm64 slices)
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify archive provenance and exact checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DESKTOP_RUN" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .status == "completed"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$INTEL_JOB" | jq -e --argjson run "$DESKTOP_RUN" '.run_id == $run and .conclusion == "success" and .name == "macOS x86_64 DMG"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DESKTOP_RUN/artifacts" | jq -e --argjson id "$INTEL_ARTIFACT" --arg digest "sha256:$INTEL_ZIP_SHA" '.artifacts[] | select(.id == $id and .name == "monun-beta31-macos-x86_64" and .expired == false and .digest == $digest)' >/dev/null
+          archive="$RUNNER_TEMP/monun-intel.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$INTEL_ARTIFACT/zip" > "$archive"
+          printf '%s  %s\n' "$INTEL_ZIP_SHA" "$archive" | shasum -a 256 -c -
+          python3 - "$archive" "$RUNNER_TEMP" "$TAG" <<'PY'
+          import pathlib, sys, zipfile
+          archive, tmp, tag = sys.argv[1:]
+          name = f'MONUN-{tag}-macOS-Intel.dmg'
+          with zipfile.ZipFile(archive) as z:
+              items = [i for i in z.infolist() if not i.is_dir()]
+              assert len(items) == 2 and {i.filename for i in items} == {name, name + '.sha256'}
+              for i in items:
+                  (pathlib.Path(tmp) / i.filename).write_bytes(z.read(i))
+          PY
+          dmg="$RUNNER_TEMP/MONUN-$TAG-macOS-Intel.dmg"
+          printf '%s  %s\n' "$DMG_SHA" "$dmg" | shasum -a 256 -c -
+          (cd "$RUNNER_TEMP" && shasum -a 256 -c "MONUN-$TAG-macOS-Intel.dmg.sha256")
+      - name: Verify exact DMG, every bundled Mach-O and all code signature slices
+        shell: bash
+        run: |
+          set -euo pipefail
+          dmg="$RUNNER_TEMP/MONUN-$TAG-macOS-Intel.dmg"
+          hdiutil verify "$dmg"
+          mount="$(mktemp -d "$RUNNER_TEMP/monun-mount.XXXXXX")"
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" >/dev/null || true' EXIT
+          app="$mount/MONUN.app"
+          test -d "$app"
+          test -x "$app/Contents/MacOS/MONUN"
+          lipo "$app/Contents/MacOS/MONUN" -verify_arch x86_64 arm64
+          codesign --verify --deep --strict --all-architectures --verbose=2 "$app"
+          count=0
+          while IFS= read -r -d '' binary; do
+            kind="$(file -b "$binary")"
+            case "$kind" in
+              *Mach-O*)
+                echo "$binary: $(lipo -archs "$binary")"
+                lipo "$binary" -verify_arch x86_64 arm64
+                count=$((count + 1))
+                ;;
+            esac
+          done < <(find "$app/Contents" -type f -print0)
+          test "$count" -ge 3
+          echo "MONUN universal Mach-O and signature verification PASS ($count native binaries)"
+          hdiutil detach "$mount"
+          trap - EXIT
+  publish:
+    name: Verify all assets and publish a new Beta 3.1 prerelease
+    needs: verify-universal
+    if: github.repository == 'studiomonun/monun' && github.ref == 'refs/heads/delivery/beta-3.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify immutable source, successful jobs and artifact provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$LINUX_RUN" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DESKTOP_RUN" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .status == "completed"' >/dev/null
+          for pair in "$LINUX_RUN:$LINUX_JOB" "$DESKTOP_RUN:$WIN_JOB" "$DESKTOP_RUN:$INTEL_JOB"; do
+            run="${pair%:*}"; job="${pair#*:}"
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job" | jq -e --argjson run "$run" '.run_id == $run and .conclusion == "success"' >/dev/null
+          done
+          mkdir -p dist
+          download() {
+            local id="$1" run="$2" name="$3" expected="$4"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" | jq -e --argjson id "$id" --arg name "$name" --arg digest "sha256:$expected" '.artifacts[] | select(.id == $id and .name == $name and .expired == false and .digest == $digest)' >/dev/null
+            local zip="$RUNNER_TEMP/$name.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$zip"
+            printf '%s  %s\n' "$expected" "$zip" | sha256sum -c -
+          }
+          download "$LINUX_ARTIFACT" "$LINUX_RUN" monun-beta31-linux-x64 "$LINUX_ZIP_SHA"
+          download "$WIN_ARTIFACT" "$DESKTOP_RUN" monun-beta31-windows "$WIN_ZIP_SHA"
+          download "$INTEL_ARTIFACT" "$DESKTOP_RUN" monun-beta31-macos-x86_64 "$INTEL_ZIP_SHA"
+          python3 - "$RUNNER_TEMP" "$TAG" <<'PY'
+          import pathlib, sys, zipfile
+          temp, tag = sys.argv[1:]
+          packages = {
+              'monun-beta31-linux-x64': [f'MONUN-{tag}-Linux-x64.deb', f'MONUN-{tag}-Linux-x64.tar.gz'],
+              'monun-beta31-windows': [f'MONUN-{tag}-Windows-x64-Setup.exe'],
+              'monun-beta31-macos-x86_64': [f'MONUN-{tag}-macOS-Intel.dmg'],
+          }
+          for archive, names in packages.items():
+              expected = set(names + [name + '.sha256' for name in names])
+              with zipfile.ZipFile(pathlib.Path(temp) / (archive + '.zip')) as z:
+                  items = [i for i in z.infolist() if not i.is_dir()]
+                  assert len(items) == len(expected) and {i.filename for i in items} == expected
+                  for i in items:
+                      (pathlib.Path('dist') / i.filename).write_bytes(z.read(i))
+          PY
+          cd dist
+          for pair in "$DEB_SHA:MONUN-$TAG-Linux-x64.deb" "$TARGZ_SHA:MONUN-$TAG-Linux-x64.tar.gz" "$EXE_SHA:MONUN-$TAG-Windows-x64-Setup.exe" "$DMG_SHA:MONUN-$TAG-macOS-Intel.dmg"; do
+            printf '%s  %s\n' "${pair%:*}" "${pair#*:}" | sha256sum -c -
+          done
+          for check in *.sha256; do sha256sum -c "$check"; done
+          # The previous job confirmed every Mach-O supports both architectures.
+          # Preserve the exact bytes; only the filename and sidecar differ.
+          cp "MONUN-$TAG-macOS-Intel.dmg" "MONUN-$TAG-macOS-Apple-Silicon.dmg"
+          cmp "MONUN-$TAG-macOS-Intel.dmg" "MONUN-$TAG-macOS-Apple-Silicon.dmg"
+          sha256sum "MONUN-$TAG-macOS-Apple-Silicon.dmg" > "MONUN-$TAG-macOS-Apple-Silicon.dmg.sha256"
+          sha256sum -c "MONUN-$TAG-macOS-Apple-Silicon.dmg.sha256"
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 10
+      - name: Create and byte-verify new prerelease before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[] | .ref')
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "'"$TAG"'") | .id')
+          test -z "$tags"
+          test -z "$releases"
+          cat > "$RUNNER_TEMP/monun-notes.md" <<'NOTES'
+          # MONUN Beta 3.1
+          정간보 및 국악 악보 편집 프로그램의 새 테스트 버전입니다. 기존 Beta 3.0 및 이전 릴리스는 보존합니다.
+
+          ## 이번 개선
+          - 총보 악기명 직접 입력·수정 및 기존 열 위치 유지, 세로쓰기 상단 정렬
+          - 새 대곡명·악곡명란의 세로쓰기 시작점 상단 25%, 크기 연동
+          - RGB/HSV/HEX 및 컬러 휠·하이라이트 투명도 조절
+          - 독일어 추가(기존 한국어·영어·일본어·중국어·프랑스어 유지)
+          - 공식 새 버전 감지, 다운로드 및 설치 안내 개선
+
+          ## 배포 파일 및 검증
+          - Linux x64(Ubuntu 24.04 LTS 기준, Preview): Debian 설치본 및 포터블. 자동 설치·창 실행 및 독립 검증을 통과했습니다.
+          - Windows x64: 설치 파일, 무인 설치 스모크 테스트 통과.
+          - Mac(Intel 및 Apple Silicon): 두 DMG는 완전히 동일한 유니버설 앱입니다. Intel 빌드에서 테스트를 통과했으며, DMG 무결성·모든 번들 Mach-O의 x86_64/arm64 슬라이스·양쪽 아키텍처 코드 서명을 추가 검증했습니다. Apple Silicon 전용 GitHub 러너는 용량 부족으로 취소되었으며, 최종 커밋에서 Apple Silicon 실기 실행은 별도 확인하지 못했습니다.
+          - 공식 자동 테스트 133개(각 Linux/Windows/Intel), 에오스 독립 검수 134개 통과.
+          - Apple Developer ID 서명·공증 및 Windows 실기 설치는 미확인입니다. 설치 전 각 SHA-256을 대조하고, 보안 경고의 출처를 확인하세요. 기존 악보는 복사본으로 먼저 시험하세요.
+          NOTES
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "MONUN Beta 3.1" --notes-file "$RUNNER_TEMP/monun-notes.md" --draft --prerelease
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish --jq '.isDraft and .isPrerelease and (.targetCommitish == "'"$SOURCE_SHA"'")')" = true
+          mkdir -p "$RUNNER_TEMP/release-check"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'MONUN-*' --dir "$RUNNER_TEMP/release-check"
+          test "$(find "$RUNNER_TEMP/release-check" -maxdepth 1 -type f | wc -l)" -eq 10
+          for f in dist/*; do cmp "$f" "$RUNNER_TEMP/release-check/$(basename "$f")"; done
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets --jq '(.isDraft == false) and .isPrerelease and ((.assets | length) == 10)')" = true
