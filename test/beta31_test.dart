@@ -7,7 +7,70 @@ import 'package:jeongganbo_studio/color_picker.dart';
 import 'package:jeongganbo_studio/updates.dart';
 import 'package:jeongganbo_studio/ensemble.dart';
 
+import 'package:jeongganbo_studio/document_model.dart';
+import 'package:jeongganbo_studio/editor_screen.dart';
+import 'package:jeongganbo_studio/text_tools.dart';
+
 void main() {
+  testWidgets('Actual editor renders readable vertical ensemble names', (t) async {
+    t.view.physicalSize = const Size(1400, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    final page = JeongganScore.empty()
+      ..arrangeVoices(['향피리', '대금'], displayNames: ['향피리독주', '대금']);
+    final doc = ScoreDocument(
+      id: 'ensemble-visual', title: '총보',
+      paper: const PaperSpec(kind: PaperKind.a4), pages: [page],
+    );
+    await t.pumpWidget(MaterialApp(home: EditorScreen(
+      document: doc, onSave: () async {},
+    )));
+    await t.pumpAndSettle();
+    final label = find.byKey(const ValueKey('ensemble-name-0-0-0')).first;
+    expect(t.widget<Text>(label).data, '향\\n피\\n리\\n독\\n주');
+    final area = find.byKey(const ValueKey('ensemble-label-area-0-0-0')).first;
+    expect(t.getSize(area).height, greaterThan(17));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Caption format dialog opens RGB and applies ink and transparent highlight', (t) async {
+    t.view.physicalSize = const Size(1400, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    final box = CaptionBox('제목', .1, .1, .2, .3)..highlight = 0x80808080;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
+      TextButton(onPressed: () => editCaption(context, box, creating: false),
+        child: const Text('format'))))));
+    await t.tap(find.text('format'));
+    await t.pumpAndSettle();
+    Future<void> pick(bool highlight, String value) async {
+      final entry = find.byKey(ValueKey('custom-color-$highlight'));
+      await t.ensureVisible(entry);
+      await t.tap(entry);
+      await t.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        expect(find.byKey(ValueKey('color-rgb-$i')), findsOneWidget);
+      }
+      final hex = find.byKey(const ValueKey('custom-color-hex'));
+      await t.ensureVisible(hex);
+      await t.enterText(hex, value);
+      await t.pumpAndSettle();
+      final apply = find.byKey(const ValueKey('custom-color-apply'));
+      await t.ensureVisible(apply);
+      await t.tap(apply);
+      await t.pumpAndSettle();
+    }
+    await pick(false, '#123456');
+    expect(box.ink, 0xff123456);
+    await pick(true, '#654321');
+    expect(box.highlight, 0x80654321);
+    await t.tap(find.text('적용'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
   test('Display name is independent of playback, editable and compatible', () {
     final score = JeongganScore.empty()
       ..arrangeVoices(['대금', '해금'], displayNames: ['Solo flute', '']);
