@@ -1,4 +1,4 @@
-import 'dart:ffi';
+import 'dart:ffi' show Abi;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:jeongganbo_studio/score_model.dart';
