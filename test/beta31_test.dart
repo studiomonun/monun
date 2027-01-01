@@ -28,7 +28,7 @@ void main() {
     )));
     await t.pumpAndSettle();
     final label = find.byKey(const ValueKey('ensemble-name-0-0-0')).first;
-    expect(t.widget<Text>(label).data, '향\\n피\\n리\\n독\\n주');
+    expect(t.widget<Text>(label).data, '향\n피\n리\n독\n주');
     final area = find.byKey(const ValueKey('ensemble-label-area-0-0-0')).first;
     expect(t.getSize(area).height, greaterThan(17));
     expect(t.takeException(), isNull);
