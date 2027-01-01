@@ -240,6 +240,38 @@ class ScoreSheet extends StatelessWidget {
         ];
       }
 
+      Widget ensembleLabel(int c, int k) {
+        final name = score.voiceName(k);
+        // Keep the column and bottom edge fixed, using the existing header
+        // or inter-system space rather than squeezing every name into 17 pt.
+        final available = (lineIndex == 0 ? top : g.space)
+            .clamp(0.0, double.infinity).toDouble();
+        final desired = (name.characters.length * 12.0 + 2)
+            .clamp(17.0, double.infinity).toDouble();
+        final height = desired.clamp(0.0, available).toDouble();
+        return rect(
+            g.left(lineIndex, c) +
+                cw * (score.partCount - 1 - k) / score.partCount,
+            y - height,
+            cw / score.partCount,
+            height,
+            IgnorePointer(
+                child: Padding(
+                    key: ValueKey('ensemble-label-area-$lineIndex-$c-$k'),
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: FittedBox(
+                        alignment: Alignment.bottomCenter,
+                        fit: BoxFit.scaleDown,
+                        child: Text(name.characters.join('\n'),
+                            key: ValueKey('ensemble-name-$lineIndex-$c-$k'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 11,
+                                height: 1,
+                                fontWeight: FontWeight.bold,
+                                color: sheetInk))))));
+      }
+
       return [
         if (s.leading > 0)
           space(g.end, y, edge - g.end, bh, true,
@@ -254,24 +286,7 @@ class ScoreSheet extends StatelessWidget {
               line(g.left(lineIndex, c) + cw * k / score.partCount - .32, y,
                   .64, bh),
             for (int k = 0; k < score.partCount; k++)
-              rect(
-                  g.left(lineIndex, c) +
-                      cw * (score.partCount - 1 - k) / score.partCount,
-                  y - (lineIndex == 0 ? top : g.space).clamp(0.0, 17.0),
-                  cw / score.partCount,
-                  (lineIndex == 0 ? top : g.space).clamp(0.0, 17.0),
-                  IgnorePointer(
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 1),
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(score.voiceName(k).characters.join('\n'),
-                                  key: ValueKey('ensemble-name-$lineIndex-$c-$k'),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: sheetInk))))))
+              ensembleLabel(c, k)
           ],
           if (g.gaps[c] > 0)
             space(g.left(lineIndex, c) - cw * g.gaps[c], y, cw * g.gaps[c], bh,
