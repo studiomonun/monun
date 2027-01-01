@@ -68,7 +68,7 @@ jobs:
           app="build/macos/Build/Products/Release/MONUN.app"
           test -d "$app"
           file "$app/Contents/MacOS/MONUN"
-          lipo -verify_arch "$ARCH" "$app/Contents/MacOS/MONUN"
+          lipo "$app/Contents/MacOS/MONUN" -verify_arch "$ARCH"
           codesign --verify --deep --strict "$app"
           mkdir -p "$RUNNER_TEMP/monun-dmg" dist
           ditto "$app" "$RUNNER_TEMP/monun-dmg/MONUN.app"
