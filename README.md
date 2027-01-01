@@ -1,32 +1,32 @@
-# 모눈 v0.11.1-beta.3.0
+# 모눈 v0.11.1-beta.3.1
 
-**MONUN Beta 3.0** | 2026-12-31 | macOS · Windows 프리릴리스 / Linux Preview 1
+**MONUN Beta 3.1** | 2027-01-01 | macOS · Windows 프리릴리스 / Linux Preview
 
 국악과 정간보를 위한 악보 편집 프로그램입니다.
 
 ## 모눈 설치 파일 다운로드 / Download MONUN
 
-**현재 공개 버전: Beta 3.0.** 아래에서 컴퓨터에 맞는 파일을 내려받으세요. 일반 설치에는 Flutter, Xcode 등 개발 도구가 필요하지 않습니다.
+**현재 공개 버전: Beta 3.1.** 아래에서 컴퓨터에 맞는 파일을 내려받으세요. 일반 설치에는 Flutter, Xcode 등 개발 도구가 필요하지 않습니다.
 
 | 내 컴퓨터 | 바로 다운로드 |
 | --- | --- |
-| **Mac · Apple Silicon** (Apple M 시리즈 칩) | [Apple Silicon용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0/MONUN-v0.11.1-beta.3.0-macOS-Apple-Silicon.dmg) |
-| **Mac · Intel** (Intel 프로세서) | [Intel용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0/MONUN-v0.11.1-beta.3.0-macOS-Intel.dmg) |
-| **Windows · x64** | [Windows 설치 프로그램 다운로드 (.exe)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0/MONUN-v0.11.1-beta.3.0-Windows-x64-Setup.exe) |
-| **Linux · x64** (Ubuntu 24.04 LTS 기준, Preview 1) | [Debian 패키지 (.deb)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0-linux.1/MONUN-v0.11.1-beta.3.0-linux.1-Linux-x64.deb) · [포터블 (.tar.gz)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.0-linux.1/MONUN-v0.11.1-beta.3.0-linux.1-Linux-x64.tar.gz) |
+| **Mac · Apple Silicon** (Apple M 시리즈 칩) | [Apple Silicon용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.1/MONUN-v0.11.1-beta.3.1-macOS-Apple-Silicon.dmg) |
+| **Mac · Intel** (Intel 프로세서) | [Intel용 Mac 다운로드 (.dmg)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.1/MONUN-v0.11.1-beta.3.1-macOS-Intel.dmg) |
+| **Windows · x64** | [Windows 설치 프로그램 다운로드 (.exe)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.1/MONUN-v0.11.1-beta.3.1-Windows-x64-Setup.exe) |
+| **Linux · x64** (Ubuntu 24.04 LTS 기준, Preview) | [Debian 패키지 (.deb)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.1/MONUN-v0.11.1-beta.3.1-Linux-x64.deb) · [포터블 (.tar.gz)](https://github.com/studiomonun/monun/releases/download/v0.11.1-beta.3.1/MONUN-v0.11.1-beta.3.1-Linux-x64.tar.gz) |
 
-- **Mac 종류를 모르겠다면:** 왼쪽 상단 ** → 이 Mac에 관하여**에서 확인하세요. **칩: Apple M…**이면 Apple Silicon, **프로세서: Intel…**이면 Intel용입니다. 두 DMG는 동일 유니버설 앱이며 Intel 실기 실행은 아직 검증 전입니다.
-- **설치:** Mac은 `.dmg`를 열고 MONUN을 응용 프로그램 폴더로 드래그하세요. Windows는 `.exe`를 열어 설치 마법사를 따라가세요. Linux는 다운로드한 Debian 패키지를 설치하거나 포터블 압축을 풀어 실행하세요([Linux 안내](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.0-linux.1)).
-- **체크섬·변경 사항:** [Beta 3.0 릴리스](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.0) · [Linux Preview 1](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.0-linux.1)의 Assets에서 각 파일의 `.sha256`을 확인하세요. Apple Developer ID 서명·공증은 완료되지 않았습니다. 출처와 무결성을 확인하기 전에는 실행하지 마세요. 기존 악보는 복사본으로 먼저 시험하세요.
-- **소스:** 공개된 [Beta 3.0 소스](https://github.com/studiomonun/monun/tree/v0.11.1-beta.3.0) 및 [Linux Preview 1 소스](https://github.com/studiomonun/monun/tree/v0.11.1-beta.3.0-linux.1)를 사용하세요. 현재 기본 브랜치의 앱 소스는 기존 Beta 2 기반으로 보존되어 있으며 이 안내와 배포 링크만 최신 공개 버전에 맞췄습니다.
+- **Mac 종류를 모르겠다면:** 왼쪽 상단 ** → 이 Mac에 관하여**에서 확인하세요. **칩: Apple M…**이면 Apple Silicon, **프로세서: Intel…**이면 Intel용입니다. 두 DMG는 바이트가 동일한 유니버설 앱입니다. 모든 번들 Mach-O의 x86_64/arm64 아키텍처와 코드 서명, DMG 무결성을 검증했으나 최종 커밋의 Apple Silicon 및 Intel 실기 실행은 미확인입니다.
+- **설치:** Mac은 `.dmg`를 열고 MONUN을 응용 프로그램 폴더로 드래그하세요. Windows는 `.exe`를 열어 설치 마법사를 따라가세요. Linux는 다운로드한 Debian 패키지를 설치하거나 포터블 압축을 풀어 실행하세요([설치·보안 안내](https://github.com/studiomonun/monun/blob/v0.11.1-beta.3.1/INSTALL_BETA_3_1.md)).
+- **체크섬·변경 사항:** [Beta 3.1 릴리스](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.1)의 Assets에서 각 파일의 `.sha256`을 확인하세요. Apple Developer ID 서명·공증은 완료되지 않았으며, Windows 실기 설치는 미확인입니다. 출처와 무결성을 확인하기 전에는 실행하지 마세요. 기존 악보는 복사본으로 먼저 시험하세요.
+- **소스:** 공개된 [Beta 3.1 소스](https://github.com/studiomonun/monun/tree/v0.11.1-beta.3.1)를 사용하세요. 현재 기본 브랜치의 앱 소스는 기존 Beta 2 기반으로 보존되어 있으며 이 안내와 배포 링크만 최신 공개 버전에 맞췄습니다.
 
-## Beta 3.0 개선 사항
+## Beta 3.1 개선 사항
 
-- 정간 율명·시김새 크기와 배치, 소박 기준 행간 기호 정밀도 개선
-- 악곡명란 경계 연동, 여백 조절, 확대·이동 및 레이아웃 조작 개선
-- 사용자 글꼴, 글자 굵기, 캡션 색상과 복합박 호흡표 개선
-- 색상 디스크·HEX·투명도 동기화 및 사용자 지정 색상 대화상자 수정
-- 지원 언어별 소목 테마 설명 개선
+- 총보 악기명 직접 입력·수정, 기존 열 위치를 유지한 세로쓰기 상단 정렬
+- 새 대곡명·악곡명란 상단 25% 시작, 크기 연동
+- RGB·HSV·HEX·컬러 휠·하이라이트 투명도 조절 및 동기화
+- 독일어 추가 및 기존 5개 언어 유지
+- 공식 새 버전 감지, 다운로드 및 설치·보안 안내 개선
 
 ## 공개 배포 및 라이선스
 
@@ -34,11 +34,11 @@
 
 오류 제보는 GitHub Issues를 이용하거나 빌드 시 `--dart-define=MONUN_SUPPORT=공개용메일주소`를 지정하세요. 기본 메일 수신 주소는 비워 두었습니다.
 
-[Beta 3.0 릴리스 노트](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.0) · [이전 Beta 2 릴리스 노트](RELEASE_NOTES.md) · [이전 검수 기록](BETA.md)
+[Beta 3.1 릴리스 노트](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.1) · [Beta 3.0 릴리스 노트](https://github.com/studiomonun/monun/releases/tag/v0.11.1-beta.3.0) · [이전 Beta 2 릴리스 노트](RELEASE_NOTES.md) · [이전 검수 기록](BETA.md)
 
 ## 기존 기능 및 사용 안내 (참고)
 
-- 최초 실행 시 한국어, English, 日本語, 简体中文, Français 중 하나를 선택합니다. 언어는 기기에 저장됩니다. 문서 화면 상단의 지구본이나 설정창의 지구본으로 변경할 수 있습니다. 문서 관리, 편집, 악보 구성, 재생, 내보내기, 오류 제보, 도움말과 단축키 검색을 번역했습니다. 율명과 국악 기호의 고유 명칭, 직접 입력한 가사와 제목, 원본 라이선스 문구는 유지합니다. 번역 데이터는 앱에 포함되어 있습니다.
+- 최초 실행 시 한국어, English, 日本語, 简体中文, Français, Deutsch 중 하나를 선택합니다. 언어는 기기에 저장됩니다. 문서 화면 상단의 지구본이나 설정창의 지구본으로 변경할 수 있습니다. 문서 관리, 편집, 악보 구성, 재생, 내보내기, 오류 제보, 도움말과 단축키 검색을 번역했습니다. 율명과 국악 기호의 고유 명칭, 직접 입력한 가사와 제목, 원본 라이선스 문구는 유지합니다. 번역 데이터는 앱에 포함되어 있습니다.
 - 텍스트 입력으로 가사나 주석을 추가하면 지면 위에 독립적으로 배치됩니다. 정간을 편집해도 가사를 음표에 자동으로 연결하지 않습니다.
 - 편집창에서 **지면 중앙으로**를 누르고 적용하세요. **복제 및 순서**에서 독립 텍스트로 복제하면 편집 중인 내용과 서식으로 복사본을 만들며 원본에는 변경이 없습니다. 맨 앞으로 또는 맨 뒤로 보내면 현재 편집도 적용됩니다. 고정 악곡명은 일반 텍스트와 별도로 관리합니다.
 - 기존 악보는 복사본으로 먼저 확인하세요. 저장한 뒤 다시 열어 위치와 순서를 확인하고 인쇄 미리보기와 출력 결과를 비교하세요.
@@ -47,7 +47,7 @@
 
 ## 개발자용: 소스에서 실행하기
 
-Beta 3.0은 위의 버전 태그에서 소스를 받으세요. 기본 브랜치 대신 해당 태그를 체크아웃하거나 릴리스의 소스 ZIP을 사용합니다.
+Beta 3.1은 위의 버전 태그에서 소스를 받으세요. 기본 브랜치 대신 해당 태그를 체크아웃하거나 릴리스의 소스 ZIP을 사용합니다.
 
 저장소를 복제하거나 소스 ZIP을 **모두 풀고** `pubspec.yaml`, `lib`, `macos`, `windows`가 함께 있는 폴더를 여세요. 이전 버전과 별도 폴더에 두면 이전 소스 파일도 그대로 보관할 수 있습니다. 이 프로젝트에는 두 운영체제의 실행 구성이 모두 들어 있습니다. `flutter create`를 다시 실행할 필요가 없습니다.
 
